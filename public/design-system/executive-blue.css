@@ -1,0 +1,199 @@
+/* Executive Blue — camada visual; nenhuma alteração nos contratos da API. */
+:root {
+  --po-blue-950:#19475d;
+  --po-blue-900:#1c5067;
+  --po-blue-800:#2a667c;
+  --po-blue-bright:#2a667c;
+  --po-executive-gradient:linear-gradient(115deg,#19475d 0%,#22586e 52%,#2a667c 100%);
+  --po-gold-400:#dec48d;
+  --po-gold-600:#866122;
+  --po-shell:#edf3f7;
+  --po-canvas:#edf3f7;
+  --po-text:#102d43;
+  --po-border:#d9e4ec;
+  --po-shadow:0 4px 14px #082c4510;
+}
+.brand {flex-direction:column;gap:2px!important;line-height:1.1;flex-shrink:0}
+.brand .brand-symbol {width:46px!important;height:49px!important}
+.brand .brand-wordmark {font-size:21px;letter-spacing:-.7px;color:#f7fafc}
+.brand .brand-one {color:var(--po-gold-400);margin-left:3px}
+.mobile-brand {display:none}
+body[data-surface=workspace] {background:var(--po-shell)}
+[data-surface=workspace] .sidebar {background:var(--po-executive-gradient);border-color:#21465e}
+[data-surface=workspace] .sidebar>.brand {align-self:center;padding:0}
+[data-surface=workspace] .workspace-label {margin:25px 0;min-height:60px}
+[data-surface=workspace] .demo-banner {background:var(--po-executive-gradient);color:#dceaf1;border-color:#254357;min-height:30px;font-size:9px}
+[data-surface=workspace] .app-header {background:var(--po-executive-gradient);color:#eff7fc;border-bottom-color:#16475f}
+[data-surface=workspace] .app-header .avatar {background:#123d55;color:var(--po-gold-400);border-color:#385466}
+[data-surface=workspace] .app-header .private-label {color:#b6d1df}
+[data-surface=workspace] #breadcrumb {color:#d4e4ef}
+[data-surface=workspace] .panel-welcome {background:var(--po-executive-gradient);border:1px solid #4b7e91;box-shadow:0 8px 22px #003b5420}
+[data-surface=workspace] .panel-welcome h2 {font-weight:650;letter-spacing:-.6px}
+[data-surface=workspace] .panel-welcome p,[data-surface=workspace] .panel-welcome h2 span {color:#e0f2f8}
+[data-surface=workspace] .panel-welcome .panel-gold-button {background:var(--po-gold-400);border-color:#e6d3ac;color:#08283f;font-size:13px;min-height:44px}
+[data-surface=workspace] .panel-day {color:#f1ddad;font-size:10px;letter-spacing:1.2px}
+[data-surface=workspace] .panel-metric.po-card {border-radius:18px;background:linear-gradient(145deg,#fff,#f5f8fb);box-shadow:var(--po-shadow);padding:20px}
+[data-surface=workspace] .panel-metric-label {font-size:13px;color:#385368}
+[data-surface=workspace] .panel-metric-label>span {background:#fbf6e9;color:#876321;border-color:#eddfbf;width:36px;height:36px}
+[data-surface=workspace] .panel-metric>strong {font-size:35px;color:#082a42}
+[data-surface=workspace] .panel-metric-detail {font-size:11px;line-height:1.5}
+.executive-shortcuts {margin:24px 0}
+.executive-shortcuts h2 {font-size:19px;letter-spacing:-.5px;margin:0 0 13px}
+.executive-shortcuts>div {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.executive-shortcuts a {display:flex;align-items:center;justify-content:center;gap:12px;border:1px solid var(--po-border);background:linear-gradient(145deg,#fff,#f2f7fa);border-radius:15px;padding:18px 12px;box-shadow:var(--po-shadow);font-size:14px;font-weight:600;min-height:64px}
+.executive-shortcuts svg {width:25px;height:25px;color:var(--po-blue-800)}
+.executive-shortcuts a:hover {border-color:#7ca6bb;background:#fff}
+[data-surface=workspace] .panel-main-grid>.po-card,[data-surface=workspace] .panel-indicators {border-radius:20px;box-shadow:var(--po-shadow)}
+[data-surface=workspace] .panel-card-heading h2 {font-size:19px}
+[data-surface=workspace] .panel-agenda .event-title {font-size:14px;color:#17394f}
+[data-surface=workspace] .panel-agenda .event button {min-height:44px;min-width:52px;color:#174c6a;font-size:12px}
+[data-surface=workspace] .event-time {background:#edf3f7;border-radius:10px;padding:10px 6px;text-align:center;font-weight:650;color:#193b52;min-width:52px}
+[data-surface=workspace] .event-detail {font-size:12px}
+[data-surface=workspace] .panel-assessor.po-card {background:linear-gradient(145deg,#e5f0f6,#fff);border-color:#cedfe9}
+[data-surface=workspace] .panel-assessor .panel-gold-button {min-height:44px;font-size:13px}
+[data-surface=workspace] .page-heading h1 {font-weight:700;letter-spacing:-.7px}
+[data-surface=workspace] .card {border:1px solid var(--po-border);border-radius:19px;box-shadow:var(--po-shadow);background:#fff}
+[data-surface=workspace] .filter-row {padding:7px;background:#e0e9ef;border-radius:16px;gap:6px}
+[data-surface=workspace] .filter {min-height:44px;border-radius:11px;font-size:12px;color:#25475d}
+[data-surface=workspace] .filter.active {background:var(--po-gold-400);color:#132d40;box-shadow:0 3px 8px #73541c15}
+[data-surface=workspace] .button {min-height:44px}
+[data-surface=workspace] .visit-card h2 {font-size:19px}
+[data-surface=workspace] .ministry-item {background:linear-gradient(145deg,#fff,#f2f6f9);border-color:var(--po-border);color:var(--po-text);border-radius:15px;box-shadow:var(--po-shadow);min-height:84px}
+[data-surface=workspace] .ministry-item strong {font-size:13px;letter-spacing:0;text-transform:none;font-weight:650}
+[data-surface=workspace] .ministry-item small {font-size:11px;color:#536c7e}
+[data-surface=workspace] .ministry-item>svg {color:#946c23;stroke-width:1.8}
+[data-surface=workspace] .ministry-item>b {color:#34607b}
+[data-surface=workspace] .ministry-item:hover {background:#fff;border-color:#7ca6bb}
+[data-surface=workspace] .ministry-group h2 {font-size:11px;letter-spacing:1.3px}
+[data-surface=workspace] .ministry-profile p {color:#52697b}
+body[data-surface=website],body[data-surface=access] {background:var(--po-executive-gradient)}
+[data-surface=website] .hero h1 em {color:var(--po-gold-400)}
+[data-surface=website] .hero .button,[data-surface=website] .site-header .button {background:var(--po-gold-400);border-color:#e6d3ac;color:#092b43;min-height:44px}
+[data-surface=website] .reference-phone {outline-color:#7eacbd;box-shadow:0 30px 80px #0006,0 0 40px #0095bc15}
+[data-surface=access] .access-panel {border-radius:24px;box-shadow:0 20px 60px #0003}
+[data-surface=access] .access-panel .button {min-height:44px}
+[data-surface=studio] .studio-brand {display:flex;flex-direction:column;gap:0;color:#fff;text-align:center;line-height:1.2}
+[data-surface=studio] .studio-brand img {width:46px;height:50px}
+[data-surface=studio] .studio-brand>span {color:var(--po-gold-400)}
+@media(max-width:800px) {
+  body[data-surface=workspace][data-page] .app-header {display:flex;position:relative}
+  body[data-surface=workspace] {padding-bottom:calc(90px + env(safe-area-inset-bottom))}
+  [data-surface=workspace] .app-header {height:94px;padding:8px max(16px,env(safe-area-inset-right)) 8px max(16px,env(safe-area-inset-left));justify-content:space-between;background:var(--po-executive-gradient);gap:10px}
+  [data-surface=workspace] .app-header .mobile-brand {display:flex;position:absolute;left:50%;transform:translateX(-50%)}
+  [data-surface=workspace] .app-header .brand-symbol {height:43px!important;width:41px!important}
+  [data-surface=workspace] .app-header .brand-wordmark {font-size:18px}
+  [data-surface=workspace] #breadcrumb {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  [data-surface=workspace] #menu-toggle {color:#fff;background:transparent;width:44px;height:44px;font-size:23px}
+  [data-surface=workspace] .demo-banner {font-size:8px;line-height:1.5;padding:6px 14px}
+  [data-surface=workspace] #content {padding:23px max(16px,env(safe-area-inset-right)) 20px max(16px,env(safe-area-inset-left));width:100%;min-width:0}
+  [data-surface=workspace] .panel-header {margin-bottom:18px}
+  [data-surface=workspace] .panel-header h1 {font-size:27px;line-height:1.15}
+  [data-surface=workspace] .panel-header .eyebrow {font-size:9px;line-height:1.6;letter-spacing:1px}
+  [data-surface=workspace] .panel-selector {margin-top:14px;font-size:11px}
+  [data-surface=workspace] .panel-selector select {font-size:16px;min-height:44px}
+  [data-surface=workspace] .panel-welcome {padding:22px;border-radius:21px;display:block}
+  [data-surface=workspace] .panel-welcome h2 {font-size:26px;margin-top:10px}
+  [data-surface=workspace] .panel-welcome p {font-size:12px;line-height:1.6;margin-bottom:16px}
+  [data-surface=workspace] .panel-welcome-aside {display:block;width:100%;border-left:0;border-top:1px solid #ffffff36;padding:16px 0 0;margin-top:20px}
+  [data-surface=workspace] .panel-welcome-aside>strong {font-size:28px;display:inline-block;margin-right:12px;letter-spacing:-.5px}
+  [data-surface=workspace] .panel-welcome-aside>span:last-child {display:inline;font-size:12px}
+  [data-surface=workspace] .panel-welcome-symbol {display:none}
+  [data-surface=workspace] .panel-metrics {gap:10px;margin:16px 0}
+  [data-surface=workspace] .panel-metric.po-card {padding:15px 13px;border-radius:16px}
+  [data-surface=workspace] .panel-metric-label {font-size:12px;gap:6px}
+  [data-surface=workspace] .panel-metric-label>span {width:28px;height:28px;flex-shrink:0}
+  [data-surface=workspace] .panel-metric>strong {font-size:31px;margin:5px 0}
+  [data-surface=workspace] .panel-metric-detail {font-size:10px}
+  .executive-shortcuts {margin:23px 0}
+  .executive-shortcuts>div {gap:9px}
+  .executive-shortcuts a {flex-direction:column;gap:10px;padding:14px 4px;font-size:11px;min-height:84px;border-radius:14px}
+  [data-surface=workspace] .bottom-navigation {background:var(--po-executive-gradient);border-color:#315d74;box-shadow:0 -6px 20px #072b4320;padding:10px max(10px,env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
+  [data-surface=workspace] .bottom-navigation a {color:#dceaf2;font-size:11px;min-height:46px;justify-content:center;gap:5px}
+  [data-surface=workspace] .bottom-navigation a[aria-current=page],[data-surface=workspace] .bottom-navigation a[aria-current=page] svg {color:var(--po-gold-400)}
+  [data-surface=workspace] .bottom-navigation svg {width:24px;height:24px}
+  [data-surface=workspace] .toast {bottom:calc(90px + env(safe-area-inset-bottom))}
+  [data-surface=workspace] .ministry-items {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  [data-surface=workspace] .ministry-item {flex-direction:column;text-align:center;justify-content:center;gap:9px;padding:16px 10px;min-height:125px}
+  [data-surface=workspace] .ministry-item>span {flex:0}
+  [data-surface=workspace] .ministry-item>b {display:none}
+  [data-surface=workspace] .ministry-item>svg {width:27px;height:27px}
+  [data-surface=workspace] .ministry-item strong {font-size:14px;line-height:1.3}
+  [data-surface=workspace] .filter-row {flex-wrap:wrap}
+  [data-surface=workspace] input,[data-surface=workspace] select,[data-surface=workspace] textarea,[data-surface=access] input {font-size:16px}
+  dialog {max-height:calc(100dvh - 32px);overflow-y:auto;overscroll-behavior:contain}
+  [data-surface=website] .site-header .brand .brand-wordmark {font-size:19px}
+  [data-surface=website] .site-header .brand .brand-symbol {height:42px!important;width:42px!important}
+  [data-surface=website] .site-header {height:100px}
+  [data-surface=access] .access-header {height:108px}
+  [data-surface=access] .access-header>.button {font-size:11px;padding:10px;min-height:44px}
+}
+@media(max-width:360px) {
+  [data-surface=workspace] .panel-header h1 {font-size:24px}
+  [data-surface=workspace] .panel-welcome {padding:18px}
+  [data-surface=workspace] .panel-metric-label {font-size:11px}
+  [data-surface=workspace] .panel-metric-label>span {width:24px;height:24px}
+  .executive-shortcuts a {font-size:10px}
+}
+
+/* Mesmo degradê na frente e navegação; sem um segundo marinho discrepante. */
+[data-surface=studio] .studio-sidebar {background:var(--po-executive-gradient)}
+[data-surface=workspace] .ministry-signature {background:var(--po-executive-gradient)}
+[data-surface=workspace] .panel-assessor .panel-gold-button {background:var(--po-executive-gradient);border-color:#39758b}
+[data-surface=workspace] .app-header .avatar {background:#ffffff10;border-color:#ffffff35;color:var(--po-gold-400)}
+[data-surface=workspace] .nav-item.active {background:#ffffff12}
+[data-surface=workspace] .sidebar-bottom {background:#ffffff08}
+[data-surface=workspace] .bottom-navigation a {color:#eef7fb}
+
+/* Navegação única: Mais reúne os destinos em todos os tamanhos de tela. */
+body[data-surface=workspace] {padding-bottom:calc(100px + env(safe-area-inset-bottom));isolation:isolate}
+[data-surface=workspace] .workspace {position:relative;z-index:1}
+[data-surface=workspace] .main-column {width:100%;min-width:0}
+[data-surface=workspace] #content {max-width:1320px;margin:0 auto;width:100%;scroll-margin-top:24px}
+[data-surface=workspace] .app-header {position:relative;padding-left:max(24px,env(safe-area-inset-left));padding-right:max(24px,env(safe-area-inset-right));height:96px}
+[data-surface=workspace] .app-header .mobile-brand {display:flex;position:absolute;left:50%;transform:translateX(-50%)}
+[data-surface=workspace] .header-right {margin-left:auto}
+[data-surface=workspace] .bottom-navigation {
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));position:fixed;
+  bottom:0;left:50%;right:auto;transform:translateX(-50%);width:min(100%,620px);
+  padding:10px 14px calc(10px + env(safe-area-inset-bottom));z-index:12;
+  background:var(--po-executive-gradient);border:1px solid #ffffff30;
+  border-bottom:0;border-radius:24px 24px 0 0;box-shadow:0 -6px 30px #123f5820;
+}
+[data-surface=workspace] .bottom-navigation a {display:flex;position:relative;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:50px;font-size:12px;border-radius:13px;padding:5px 8px;color:#eef7fb}
+[data-surface=workspace] .bottom-navigation svg {width:24px;height:24px}
+[data-surface=workspace] .bottom-navigation a[aria-current=page] {color:var(--po-gold-400);background:#ffffff0d;font-weight:650}
+[data-surface=workspace] .bottom-navigation a[aria-current=page] svg {color:var(--po-gold-400)}
+[data-surface=workspace] .bottom-navigation a[aria-current=page]::before {content:'';position:absolute;top:0;width:18px;height:2px;border-radius:2px;background:var(--po-gold-400)}
+[data-surface=workspace] .toast {bottom:calc(100px + env(safe-area-inset-bottom))}
+.more-primary-menu {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:24px 0 12px}
+.more-about {display:inline-flex;align-items:center;gap:12px;min-height:44px;color:var(--po-blue-900);font-size:13px;font-weight:600}
+[data-surface=workspace] .panel-header h1 {text-wrap:balance}
+[data-surface=workspace] .app-footer {max-width:1320px;margin:auto}
+
+/* Luz ambiental, sem partículas ou conteúdo que interfira com a leitura. */
+body[data-surface=workspace]::before {
+  content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:radial-gradient(ellipse at 10% 15%,#347f9610,transparent 48%),radial-gradient(ellipse at 90% 80%,#d6b9760c,transparent 50%);
+}
+@media(min-width:801px) {
+  [data-surface=workspace] .app-header .brand-symbol {height:44px!important;width:43px!important}
+  [data-surface=workspace] .app-header .brand-wordmark {font-size:19px}
+}
+@media(max-width:800px) {
+  [data-surface=workspace] .bottom-navigation {width:100%;border-radius:0;border-left:0;border-right:0;padding-left:max(10px,env(safe-area-inset-left));padding-right:max(10px,env(safe-area-inset-right))}
+  [data-surface=workspace] .panel-header h1 {font-size:clamp(25px,6.5vw,29px);line-height:1.18;letter-spacing:-.8px;max-width:25ch}
+  [data-surface=workspace] .panel-header>div>p:last-child {font-size:13px;line-height:1.6}
+  .more-primary-menu {grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:22px}
+}
+@media(prefers-reduced-motion:no-preference) {
+  body[data-surface=workspace]::before {animation:executive-ambient 28s ease-in-out infinite alternate;will-change:transform}
+  [data-surface=workspace] .bottom-navigation a,[data-surface=workspace] .ministry-item,.executive-shortcuts a {transition:background-color 200ms ease,box-shadow 200ms ease,transform 200ms cubic-bezier(.22,1,.36,1)}
+  [data-surface=workspace] .bottom-navigation a:active,[data-surface=workspace] .ministry-item:active,.executive-shortcuts a:active {transform:scale(.97)}
+  [data-surface=workspace] dialog[open] {animation:executive-dialog 220ms cubic-bezier(.22,1,.36,1)}
+  @keyframes executive-ambient {to{transform:translate3d(0,-18px,0) scale(1.035)}}
+  @keyframes executive-dialog {from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:none}}
+}
+@media(prefers-reduced-motion:reduce) {
+  body[data-surface=workspace]::before,[data-surface=workspace] .card,[data-surface=workspace] .stat {animation:none}
+  [data-surface=workspace] * {scroll-behavior:auto!important}
+}

@@ -2,18 +2,18 @@ import { test,expect } from '@playwright/test';
 import {mkdir} from 'node:fs/promises';
 import path from 'node:path';
 
-test.beforeEach(async({context})=>{
+test.beforeEach(async({context},testInfo)=>{
   // Os testes não podem sair do estúdio local, mesmo se uma tela ganhar um link externo.
   await context.route('**/*',route=>{
     const url=new URL(route.request().url());
-    if(url.origin!=='http://127.0.0.1:4180')return route.abort();
+    if(url.origin!==new URL(testInfo.project.use.baseURL).origin)return route.abort();
     return route.continue();
   });
 });
 for(const [name,url,heading] of [
   ['studio','/studio/','Consistência para cuidar melhor.'],
   ['ministerio','/demo/#/inicio','Meu ministério'],
-  ['painel','/demo/#/painel','Visão geral do distrito'],
+  ['painel','/demo/#/painel','Distrito Cornélio Procópio'],
   ['website','/','Liderar. Cuidar.Conectar.'],
   ['acesso','/conexao/','Conexão ainda não disponível'],
 ]){
@@ -93,7 +93,7 @@ test('tokens: combinações essenciais de texto atingem contraste AA',async({pag
 
 test('painel: filtrar distrito e navegar sem duplicar telas',async({page})=>{
   await page.goto('/demo/');
-  await expect(page.getByRole('heading',{name:'Visão geral do distrito',exact:true})).toBeVisible();
+  await expect(page.getByRole('heading',{name:'Distrito Cornélio Procópio',exact:true})).toBeVisible();
   await expect(page.locator('.panel-metric').filter({hasText:'Membros'})).toContainText('428');
   await page.getByLabel('Visualizar',{exact:true}).selectOption('Igreja Exemplo B');
   await expect(page.locator('.panel-metric').filter({hasText:'Membros'})).toContainText('146');
@@ -119,7 +119,7 @@ test('painel: 320 e 768 px mantêm conteúdo e navegação sem overflow',async({
   for(const width of [320,768]){
     await page.setViewportSize({width,height:900});
     await page.goto('/demo/#/painel');
-    await expect(page.getByRole('heading',{name:'Visão geral do distrito',exact:true})).toBeVisible();
+    await expect(page.getByRole('heading',{name:'Distrito Cornélio Procópio',exact:true})).toBeVisible();
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
     await expect(page.locator('#bottom-navigation').getByRole('link',{name:'Painel',exact:true})).toBeVisible();
     await expect(page.locator('.panel-birthdays').getByRole('heading',{name:'Aniversários',exact:true})).toBeVisible();

@@ -1,11 +1,12 @@
 // Demonstração em memória: sem fetch, armazenamento, IA externa ou credenciais.
 import { icon } from '../design-system/icons.js';
+import { demoPastorProfile, districtHeading } from './pastor-profile.js';
 const esc = (value) => String(value).replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $ = (selector) => document.querySelector(selector);
 const exampleDate = '2026-11-05';
 const churches = ['Igreja Exemplo A', 'Igreja Exemplo B', 'Igreja Exemplo C'];
 const state = {
-  page: 'painel', dashboardChurch: 'todas', filter: 'todas', next: 10, editorVisit: null,
+  pastorProfile: demoPastorProfile, page: 'painel', dashboardChurch: 'todas', filter: 'todas', next: 10, editorVisit: null,
   events: [
     { id: 1, title: 'Devocional e planejamento do dia', date: exampleDate, time: '07:00', church: 'Tempo pessoal', done: true, kind: 'calendar' },
     { id: 2, title: 'Conversa com a liderança', date: exampleDate, time: '10:00', church: churches[0], done: false, kind: 'people' },
@@ -74,7 +75,7 @@ function ministryGroup(g) {
 }
 function ministryHome() {
   const signature=`<section class="ministry-signature"><img src="../marca.svg" width="55" height="60" alt=""><div><strong>Mais tempo para pessoas.</strong><span>Mais inteligência para a missão.</span></div><small>LIDERAR · CUIDAR · CONECTAR · MULTIPLICAR</small></section>`;
-  return `<div class="ministry-profile"><span class="ministry-avatar">P</span><div><h1>Meu ministério</h1><p>Pastor · ambiente de exemplo</p></div><a href="#/integracoes" aria-label="Conexões do meu ministério">›</a></div><div class="ministry-grid"><div class="ministry-column">${ministryGroup(ministryGroups[0])}</div><div class="ministry-column">${ministryGroup(ministryGroups[1])}${ministryGroup(ministryGroups[2])}</div><div class="ministry-column">${ministryGroup(ministryGroups[3])}${ministryGroup(ministryGroups[4])}${signature}</div></div><p class="ministry-footnote">Demonstração com dados fictícios. Módulos ainda não conectados mostram seu estado de preparação.</p>`;
+  return `<div class="ministry-profile"><span class="ministry-avatar">P</span><div><h1>Meu ministério</h1><p>Pastor · ambiente de exemplo</p></div><a href="#/integracoes" aria-label="Conexões do meu ministério">›</a></div><nav class="more-primary-menu" aria-label="Itens de Mais">${[['igrejas','Igrejas e membros','people'],['projetos','Projetos','project'],['assessor','Meu Assessor','assistant'],['integracoes','Conexões e segurança','shield']].map(([route,title,symbol])=>`<a class="ministry-item" href="#/${route}">${icon(symbol)}<span><strong>${esc(title)}</strong></span><b aria-hidden="true">›</b></a>`).join('')}</nav><div class="ministry-grid"><div class="ministry-column">${ministryGroup(ministryGroups[0])}</div><div class="ministry-column">${ministryGroup(ministryGroups[1])}${ministryGroup(ministryGroups[2])}</div><div class="ministry-column">${ministryGroup(ministryGroups[3])}${ministryGroup(ministryGroups[4])}${signature}</div></div><p class="ministry-footnote">Demonstração com dados fictícios. Módulos ainda não conectados mostram seu estado de preparação.</p><a class="more-about" href="../">Sobre o Pastor One ${icon('arrow')}</a>`;
 }
 const districtDemo = [
   {name:churches[0],members:168,visits:4,indicator:78,delta:'+6 pts',status:'Em dia'},
@@ -94,9 +95,10 @@ function dashboard() {
   const birthdays=birthdaysDemo.filter(p=>selection==='todas'||p.church===selection);
   const members=records.reduce((sum,c)=>sum+c.members,0), visits=records.reduce((sum,c)=>sum+c.visits,0);
   const metric=(title,value,symbol,detail,link)=>`<a class="po-card panel-metric" href="${link}" ${title==='Aniversários'?'data-action="birthdays"':''}><div class="panel-metric-label">${esc(title)}<span>${icon(symbol)}</span></div><strong>${value}</strong><span class="panel-metric-detail">${esc(detail)}</span></a>`;
-  return `<div class="panel-header"><div><p class="eyebrow">MEU MINISTÉRIO · QUINTA-FEIRA, 05 DE NOVEMBRO</p><h1>Visão geral do distrito</h1><p>O que importa hoje, em um só lugar.</p></div><label class="panel-selector">Visualizar<select id="dashboard-church" aria-label="Visualizar"><option value="todas">Distrito de demonstração</option>${churches.map(c=>`<option ${selection===c?'selected':''}>${esc(c)}</option>`).join('')}</select></label></div>
+  return `<div class="panel-header"><div><p class="eyebrow">MEU MINISTÉRIO</p><h1>${esc(districtHeading(state.pastorProfile))}</h1><p>Pastor One, tudo em um só lugar.</p></div><label class="panel-selector">Visualizar<select id="dashboard-church" aria-label="Visualizar"><option value="todas">Distrito de demonstração</option>${churches.map(c=>`<option ${selection===c?'selected':''}>${esc(c)}</option>`).join('')}</select></label></div>
   <section class="panel-welcome"><div><span class="panel-day">QUINTA, 05 NOV</span><h2>Clareza para decidir.<br><span>Presença para cuidar.</span></h2><p>Agenda, cuidado e liderança em uma visão do seu dia.</p><button class="po-button panel-gold-button" data-action="new-event">${icon('plus')} Novo compromisso</button></div><div class="panel-welcome-aside"><span class="panel-welcome-symbol" aria-hidden="true">${icon('home')}</span><p>Seu próximo encontro</p><strong>${esc(today.find(e=>!e.done)?.time||'Sem pendências')}</strong><span>${esc(today.find(e=>!e.done)?.title||'Nenhum compromisso pendente neste filtro.')}</span></div></section>
   <div class="panel-metrics">${metric('Igrejas',records.length,'home','Comunidades acompanhadas','#/inicio')}${metric('Membros',members,'people','Cadastro demonstrativo','#/igrejas')}${metric('Visitas no mês',visits,'people','Novembro · cenário sintético','#/visitas')}${metric('Aniversários',birthdays.length,'calendar','Próximos 7 dias · exemplo','#/painel')}</div>
+  <section class="executive-shortcuts" aria-labelledby="shortcuts-title"><h2 id="shortcuts-title">Ações rápidas</h2><div><a href="#/visitas">${icon('people')}<span>Visitas</span></a><a href="#/agenda">${icon('calendar')}<span>Agenda</span></a><a href="#/igrejas">${icon('home')}<span>Membros</span></a><a href="#/projetos">${icon('project')}<span>Projetos</span></a></div></section>
   <div class="panel-main-grid"><section class="po-card panel-agenda"><div class="panel-card-heading"><div><p class="panel-overline">CADA ENCONTRO IMPORTA</p><h2>Agenda de hoje</h2></div><a href="#/agenda">Ver agenda ${icon('arrow')}</a></div>${eventList(today)}<span class="po-source">Fonte: agenda sintética · 05/11/2026</span></section><section class="po-card panel-assessor"><div class="panel-assessor-top">${icon('assistant')}<span class="po-badge">SEM INTEGRAÇÃO REAL</span></div><p class="panel-overline">MEU ASSESSOR IA</p><h2>Um apoio para<br>cada próximo passo.</h2><p>Prepare uma conversa, organize uma ideia ou crie um rascunho de lembrete.</p><a href="#/assessor" class="po-button panel-gold-button">Abrir meu assessor ${icon('arrow')}</a><small>Modelos locais, sem IA externa ou envios.</small></section></div>
   <div class="panel-main-grid panel-second-grid"><section class="po-card panel-churches"><div class="panel-card-heading"><div><p class="panel-overline">CAMINHANDO JUNTOS</p><h2>Igrejas do distrito</h2></div><a href="#/igrejas">Ver igrejas ${icon('arrow')}</a></div><div class="panel-table-scroll" role="region" aria-label="Resumo demonstrativo das igrejas" tabindex="0"><table class="po-table panel-church-table"><thead><tr><th scope="col">Igreja</th><th scope="col" class="po-number">Membros</th><th scope="col">Acompanhamento</th><th scope="col" class="po-number">Indicador</th></tr></thead><tbody>${records.map((c,i)=>`<tr><td><span class="panel-church-name"><span class="panel-church-monogram">${esc(c.name.slice(-1))}</span>${esc(c.name)}</span></td><td class="po-number">${c.members}</td><td><span class="po-badge ${c.status==='Em dia'?'po-badge-success':'po-badge-warning'}">${esc(c.status)}</span></td><td class="po-number">${c.indicator}<small>pontos de exemplo</small></td></tr>`).join('')}</tbody></table></div><span class="po-source">Fonte: cenário sintético · nov/2026. Não representa cadastro ou indicador oficial.</span></section><section id="aniversarios-painel" class="po-card panel-birthdays"><div class="panel-card-heading"><div><p class="panel-overline">LEMBRAR É CUIDAR</p><h2>Aniversários</h2></div><span class="po-badge">7 dias</span></div>${birthdays.map(p=>`<div class="panel-birthday"><div class="panel-birthday-date ${p.today?'is-today':''}"><strong>${p.day}</strong><span>${p.month}</span></div><div><strong>${esc(p.label)}</strong><span>${esc(p.church)}</span></div>${p.today?'<span class="panel-today-tag">Hoje</span>':''}</div>`).join('')}<span class="po-source">Pessoas inteiramente fictícias · nenhum envio.</span></section></div>
   <section class="po-card panel-indicators"><div class="panel-card-heading"><div><p class="panel-overline">UMA VISÃO PARA ACOMPANHAR</p><h2>Indicadores do ministério</h2></div><span class="po-badge">Cenário demonstrativo</span></div><div class="panel-indicator-grid">${records.map(c=>`<article><div class="panel-indicator-top"><strong>${esc(c.name)}</strong><span>${esc(c.delta)}</span></div><div class="panel-indicator-number">${c.indicator}<small>/ 100 pontos</small></div><progress max="100" value="${c.indicator}" aria-label="Indicador fictício de ${esc(c.name)}"></progress><span class="po-source">Índice ilustrativo · nov/2026</span></article>`).join('')}</div></section>
@@ -120,18 +122,22 @@ function integrations() {
   const rows = [['Meu Assessor · API','Não conectado'],['WhatsApp · mensagens','Envios desligados'],['Google Agenda','Sem acesso nesta demonstração'],['Cadastro e indicadores','Somente exemplos sintéticos'],['Dados restritos','Não disponíveis neste ambiente']];
   return heading('CONEXÕES E SEGURANÇA','Um núcleo. Uma fonte de verdade.','O Pastor One é a interface visual. Dados e regras permanecem no Meu Assessor.')+`<section class="card">${rows.map(([title,status])=>`<div class="status-row"><strong>${esc(title)}</strong><span>${esc(status)}</span></div>`).join('')}<p class="integration-note">A interface original já foi preservada em <strong>/app/</strong>, com login e chamadas à API existente. A integração operacional exige servir os arquivos junto ao backend autenticado. Este preview não conecta ao backend nem solicita credenciais.</p><p class="integration-note">Dados reais só serão usados após validar autorização, isolamento, fontes e acesso. O modo de proprietário único não dispensa proteção dos dados de terceiros.</p></section>`;
 }
-function closeMenu() { $('#sidebar').classList.remove('open'); $('#menu-toggle').setAttribute('aria-expanded','false'); }
+let lastRenderedPage;
+let pageTransition;
 function render() {
   const page = location.hash.replace('#/','') || 'painel';
   state.page = pages.some(p=>p[0]===page) ? page : 'inicio';
-  $('#navigation').innerHTML = pages.map(([id,label,symbol])=>`<a class="nav-item ${state.page === id ? 'active' : ''}" href="#/${id}" ${state.page === id ? 'aria-current="page"' : ''}>${icon(symbol)}<span>${label}</span>${id === 'visitas' ? `<span class="nav-count">${state.visits.filter(v=>v.status==='pendente').length}</span>` : ''}</a>`).join('');
   document.body.dataset.page=state.page;
   const label = pages.find(p=>p[0]===state.page)[1];
   $('#breadcrumb').innerHTML = `Meu espaço <span>/</span> ${esc(label)}`;
   document.title = `${label} — Pastor One · demonstração`;
   $('#content').innerHTML = ({inicio:ministryHome,painel:dashboard,igrejas:churchOverview,agenda,visitas:visits,projetos:projects,assessor:assistant,integracoes:integrations}[state.page])();
-  $('#bottom-navigation').innerHTML = [['painel','Painel','home'],['agenda','Agenda','calendar'],['visitas','Visitas','people'],['inicio','Mais','settings']].map(([id,label,symbol])=>`<a href="#/${id}" ${state.page===id ? 'aria-current="page"' : ''}>${icon(symbol)}<span>${label}</span></a>`).join('');
-  closeMenu();
+  $('#bottom-navigation').innerHTML = [['painel','Painel','home'],['agenda','Agenda','calendar'],['visitas','Visitas','people'],['inicio','Mais','menu']].map(([id,label,symbol])=>`<a href="#/${id}" ${(state.page===id||(id==='inicio'&&!['painel','agenda','visitas'].includes(state.page))) ? 'aria-current="page"' : ''}>${icon(symbol)}<span>${label}</span></a>`).join('');
+  pageTransition?.cancel();
+  if(lastRenderedPage!==state.page&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+    pageTransition=$('#content').animate([{opacity:.3,transform:'translateY(8px)'},{opacity:1,transform:'translateY(0)'}],{duration:260,easing:'cubic-bezier(.22,1,.36,1)'});
+  }
+  lastRenderedPage=state.page;
 }
 function openEditor(visit = null) {
   state.editorVisit = visit?.id ?? null;
@@ -170,8 +176,6 @@ $('#editor-form').elements.titulo.addEventListener('input', event => event.targe
 $('#close-module').addEventListener('click',()=>$('#module-info').close());
 $('#cancel-editor').addEventListener('click',()=>$('#editor').close());
 $('#close-editor').addEventListener('click',()=>$('#editor').close());
-$('#menu-toggle').addEventListener('click',()=>{ const open=$('#sidebar').classList.toggle('open'); $('#menu-toggle').setAttribute('aria-expanded',String(open)); });
-document.addEventListener('keydown',event=>{ if (event.key==='Escape') closeMenu(); });
 document.addEventListener('submit',event=>{
   if (event.target.id !== 'assistant-form') return;
   event.preventDefault(); const request=$('#request').value.toLocaleLowerCase('pt-BR');
