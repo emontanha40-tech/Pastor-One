@@ -1,0 +1,15 @@
+{
+  "status": "LOCAL_PLAN_ONLY_NOT_A_CLOUDFLARE_API_PAYLOAD",
+  "worker": "pastor-one-private-test",
+  "scope": "Este Worker, todos os seus caminhos e URLs alternativas/previews",
+  "decision": "allow",
+  "allowed_identity": "PROPRIETARIO_A_CONFIRMAR",
+  "login": "Código por e-mail ou provedor aprovado com MFA",
+  "session_duration": "1h",
+  "default": "deny",
+  "bypass_policies": false,
+  "public_routes": false,
+  "service_tokens": false,
+  "remote_resources_created": false,
+  "activation": "Somente após autorização, configuração real do Access e validação sem sessão e com usuário não autorizado"
+}

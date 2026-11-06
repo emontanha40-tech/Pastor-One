@@ -1,0 +1,23 @@
+{
+  "name": "pastor-one-private-test",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-11-06",
+  "workers_dev": false,
+  "preview_urls": false,
+  "build": {
+    "cwd": "..",
+    "command": "node scripts/package-cloud.mjs"
+  },
+  "assets": {
+    "directory": "../dist/pastor-one-cloud",
+    "binding": "ASSETS",
+    "run_worker_first": true,
+    "not_found_handling": "none"
+  },
+  "vars": {
+    "ACCESS_TEAM_DOMAIN": "",
+    "ACCESS_AUD": "",
+    "ACCESS_OWNER_EMAIL": ""
+  },
+  "observability": { "enabled": false }
+}

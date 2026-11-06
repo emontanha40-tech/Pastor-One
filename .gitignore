@@ -25,3 +25,8 @@ dist/
 artifacts/
 test-results/
 playwright-report/
+
+# Estado e segredos locais do Wrangler; nunca entram no pacote estático.
+.wrangler/
+.dev.vars
+.dev.vars.*
