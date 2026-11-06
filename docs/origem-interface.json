@@ -1,0 +1,35 @@
+{
+  "origem": "meu-assessor/app/assessor/web",
+  "destino": "Pastor-One/public/app",
+  "modo": "copia integral; origem preservada",
+  "arquivos": [
+    {
+      "arquivo": "index.html",
+      "sha256": "1b75e94ed9058f6f661cbb3671b221422cfd5a4a374c45b838151daa7724ff6d"
+    },
+    {
+      "arquivo": "app.js",
+      "sha256": "038a416d2a2e255d864e82a3d8a53c7cea56b84610b7c15b50d8eebc1b0f6b2c"
+    },
+    {
+      "arquivo": "estilo.css",
+      "sha256": "7ac9148ee2e3312c08e53c0aae162deb3fba8fe6efe8a85feebf60746e3b31b5"
+    },
+    {
+      "arquivo": "graficos.js",
+      "sha256": "f0803e00c7bb74c0664f7ff864c0e0dc01029f41a6b5a5d013779d988d1aef91"
+    },
+    {
+      "arquivo": "icone.svg",
+      "sha256": "81e74d53aa57ea2593215e8789774b96cee1a514c1229ce4cc2e17c5b48617ad"
+    },
+    {
+      "arquivo": "manifest.webmanifest",
+      "sha256": "e09d1f0a3c88321656c99158c3f2e032c400074f76b448f99e206735b8fc2ea3"
+    },
+    {
+      "arquivo": "sw.js",
+      "sha256": "e26f94399757f3c6584b3e7f8a6133deab00f63435855e902ebdc667575f64ef"
+    }
+  ]
+}

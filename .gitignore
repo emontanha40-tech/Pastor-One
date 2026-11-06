@@ -1,0 +1,27 @@
+.env
+.env.*
+!.env.example
+credenciais/
+dados/
+uploads/
+backups/
+*.log
+*.sqlite
+*.sqlite3
+*.db
+*.pem
+*.key
+*.backup*
+node_modules/
+__pycache__/
+*.pyc
+.DS_Store
+.vscode/settings.json
+
+
+# Ferramentas locais e resultados de QA
+.cache/
+dist/
+artifacts/
+test-results/
+playwright-report/

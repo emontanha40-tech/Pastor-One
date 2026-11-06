@@ -1,0 +1,23 @@
+{
+  "name": "pastor-one",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Interface local do Pastor One e demonstração isolada",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --config vite.config.mjs",
+    "test:api": "node --test tests/api.test.mjs",
+    "dev:static": "node scripts/preview.mjs",
+    "icons:build": "node scripts/build-icons.mjs",
+    "test:visual": "node scripts/visual-qa.mjs test",
+    "test:visual:candidates": "node scripts/visual-qa.mjs candidates",
+    "qa:install": "node scripts/visual-qa.mjs install",
+    "test:ui": "node scripts/visual-qa.mjs functional",
+    "test:smoke": "node scripts/visual-qa.mjs smoke"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.0",
+    "lucide": "1.69.0",
+    "vite": "8.3.6"
+  }
+}

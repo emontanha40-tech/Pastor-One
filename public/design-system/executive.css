@@ -1,0 +1,175 @@
+/* Acabamento compartilhado das superfícies novas. A referência public/app não usa este arquivo. */
+:root{--po-shell:#f3f5f8;--po-hairline:#ffffff12;--po-gold-soft:#f7f0df}
+body{font-feature-settings:'cv11','ss01';-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+.brand-wordmark{font-weight:700;letter-spacing:-1px}.po-card{border-color:var(--po-border);box-shadow:var(--po-shadow)}.po-button{border-radius:9px;letter-spacing:.05px}.po-badge{font-weight:550}.po-field input,.po-field select,.po-field textarea{border-radius:9px;border-color:#a7b2bd}.po-table th{letter-spacing:.25px}.po-source{line-height:1.8}
+
+/* Aplicativo: shell executivo, hierarquia silenciosa e superfícies claras. */
+body[data-surface=workspace]{background:var(--po-shell)}
+[data-surface=workspace] .demo-banner{background:#eaf0f5;color:#536675;font-size:8px;letter-spacing:.5px;border-bottom:1px solid #dfe7ef}
+[data-surface=workspace] .sidebar{background:linear-gradient(165deg,#0d2d47 0%,#071d30 75%);padding:31px 20px 23px;border-right:1px solid #18394f}
+[data-surface=workspace] .sidebar>.brand{padding-left:7px;font-size:24px}.sidebar .brand-symbol{height:40px;width:35px}
+[data-surface=workspace] .workspace-label{background:#ffffff05;border:1px solid #ffffff16;border-radius:12px;padding:14px 12px;margin:31px 0 29px;gap:11px}
+[data-surface=workspace] .workspace-label .avatar{background:#e6d2a5;color:#503e1f;font-weight:600}
+[data-surface=workspace] .workspace-label small{font-size:9px;color:#aebfcb}
+[data-surface=workspace] .nav-label{font-size:8px;letter-spacing:1.8px;color:#93aabd;margin:0 12px 12px}
+[data-surface=workspace] .sidebar nav{gap:5px}
+[data-surface=workspace] .nav-item{padding:13px 13px;font-size:12px;color:#b8c8d4;border-radius:9px;min-height:45px}
+[data-surface=workspace] .nav-item svg{color:#99afbe;width:17px;height:17px}
+[data-surface=workspace] .nav-item.active{background:linear-gradient(90deg,#ffffff14,#ffffff09);box-shadow:inset 2px 0 #d9bd7d;color:#fff;font-weight:600}
+[data-surface=workspace] .nav-item.active svg{color:#e2c888}
+[data-surface=workspace] .sidebar-bottom{background:#ffffff05;border-color:#ffffff14;border-radius:12px;padding:17px}
+[data-surface=workspace] .sidebar-bottom p{font-size:10px;color:#acc0ce;line-height:1.8}.sidebar-bottom .brain-icon{font-size:25px}
+[data-surface=workspace] .app-header{background:#ffffffd9;border-bottom:1px solid #e5eaf0;backdrop-filter:blur(14px);height:76px}
+[data-surface=workspace] .header-right{gap:20px}.private-label{font-size:9px;letter-spacing:.1px}
+[data-surface=workspace] .avatar{background:#edf1f5;color:#314e64;border:1px solid #dfe6ed;height:34px;width:34px;font-weight:600}
+[data-surface=workspace] #content{padding-top:33px}
+[data-surface=workspace] .panel-header{margin-bottom:25px;align-items:center}
+[data-surface=workspace] .panel-header h1{font-size:32px;letter-spacing:-1.2px;font-weight:600;margin-bottom:9px}
+[data-surface=workspace] .panel-header .eyebrow{letter-spacing:1.8px;font-size:8px;font-weight:600;margin-bottom:11px;color:var(--po-muted)}
+[data-surface=workspace] .panel-header>div>p:last-child{font-size:12px;color:var(--po-muted)}
+[data-surface=workspace] .panel-selector{min-width:220px;font-size:9px;gap:7px}
+[data-surface=workspace] .panel-selector select{border-radius:10px;min-height:43px;box-shadow:0 2px 3px #06273e02;border-color:#dfe6ed}
+[data-surface=workspace] .panel-welcome{padding:29px 34px;background:radial-gradient(ellipse at 100% 0%,#36536b55,transparent 65%),linear-gradient(110deg,#0c2d46,#12384f);border:1px solid #1d4058;border-radius:18px;box-shadow:0 9px 20px #06273e08}
+[data-surface=workspace] .panel-welcome h2{font-size:28px;font-weight:500;letter-spacing:-.8px;line-height:1.2;margin-top:15px}
+[data-surface=workspace] .panel-welcome h2 span{color:#e0e8ed}
+[data-surface=workspace] .panel-welcome p{font-size:11px;line-height:1.9;color:#bfcfdc}
+[data-surface=workspace] .panel-day{font-size:8px;letter-spacing:2px;color:#e4c989}
+[data-surface=workspace] .panel-welcome .panel-gold-button{background:linear-gradient(110deg,#e8cf95,#d9b973);border:1px solid #ecd7a8;color:#19364c;font-size:11px;border-radius:9px;box-shadow:0 4px 10px #0001}
+[data-surface=workspace] .panel-welcome-aside{border-left-color:#ffffff20;padding-left:32px}.panel-welcome-symbol{color:#a8c4d242}
+[data-surface=workspace] .panel-welcome-aside>strong{font-size:36px;font-weight:450;letter-spacing:-1.5px}
+[data-surface=workspace] .panel-metrics{gap:17px;margin:23px 0}
+[data-surface=workspace] .panel-metric.po-card{padding:19px 21px;border-radius:14px;border-color:#e1e7ee;box-shadow:0 3px 10px #163a5103}
+[data-surface=workspace] .panel-metric-label{font-size:11px;color:var(--po-muted);font-weight:500}
+[data-surface=workspace] .panel-metric-label>span{background:#f1f5f8;border:1px solid #eaf0f4;border-radius:9px;width:32px;height:32px}
+[data-surface=workspace] .panel-metric>strong{font-weight:600;font-size:34px;letter-spacing:-1.2px;margin:9px 0 7px}
+[data-surface=workspace] .panel-metric-detail{font-size:9px;color:var(--po-muted)}
+[data-surface=workspace] .panel-main-grid{gap:20px}
+[data-surface=workspace] .panel-main-grid>.po-card,[data-surface=workspace] .panel-indicators{border-radius:16px;border-color:#e1e7ee;box-shadow:var(--po-shadow)}
+[data-surface=workspace] .panel-overline{font-size:8px;letter-spacing:1.4px;color:var(--po-muted);font-weight:600}
+[data-surface=workspace] .panel-card-heading h2{font-size:17px;letter-spacing:-.45px;font-weight:600}
+[data-surface=workspace] .panel-agenda .event{padding:16px 0;border-top-color:#edf1f5}
+[data-surface=workspace] .panel-agenda .event-title{font-size:12px;font-weight:550;color:#304c61}
+[data-surface=workspace] .panel-agenda .event.done .event-title{color:#819087}
+[data-surface=workspace] .panel-agenda .event button{border:1px solid #e7edf3;background:#f7f9fb;color:#4c6b83;border-radius:6px}
+[data-surface=workspace] .panel-assessor.po-card{background:linear-gradient(135deg,#edf2f7,#f5f7fa);border-color:#dfe7ef;padding:27px}
+[data-surface=workspace] .panel-assessor-top>.po-icon{width:27px;height:27px;color:#5b7c94}
+[data-surface=workspace] .panel-assessor-top .po-badge{background:#e5edf3;color:#5e7689;font-size:7px;letter-spacing:.9px;border:1px solid #dbe5ee}
+[data-surface=workspace] .panel-assessor h2{font-size:25px;line-height:1.3;letter-spacing:-.7px;font-weight:500}
+[data-surface=workspace] .panel-assessor .panel-gold-button{background:#11334f;color:#fff;border-color:#11334f;border-radius:9px;box-shadow:0 3px 8px #0e355312}
+[data-surface=workspace] .panel-church-monogram{border-radius:8px;background:#f2f5f8;border-color:#e6ebf1;color:#5c778a}
+[data-surface=workspace] .panel-church-table th{color:var(--po-muted);font-size:9px;letter-spacing:.2px}
+[data-surface=workspace] .panel-church-table td{padding-top:19px;padding-bottom:19px;border-color:#edf1f5}
+[data-surface=workspace] .panel-church-table .po-badge{font-size:8px;font-weight:500;letter-spacing:.15px}
+[data-surface=workspace] .panel-birthday-date{border-radius:8px;border:1px solid #e7edf2;background:#f5f7fa}
+[data-surface=workspace] .panel-birthday-date.is-today{background:#f7f1e3;border-color:#eee2c4;color:#8a6a2b}
+[data-surface=workspace] .panel-indicator-number{font-weight:500;font-size:30px;letter-spacing:-1px}
+[data-surface=workspace] .panel-indicator-grid progress{height:4px;background:#eaf0f5}
+[data-surface=workspace] .panel-indicator-grid progress::-webkit-progress-value{background:linear-gradient(90deg,#31516a,#6e8ca1)}
+[data-surface=workspace] .app-footer{border-color:#e1e7ed;color:var(--po-muted)}
+
+/* Menu do ministério: mesma arquitetura, apresentação mais leve. */
+[data-surface=workspace] .ministry-profile{border-bottom-color:#e1e7ed;padding-bottom:25px}
+[data-surface=workspace] .ministry-profile h1{font-size:27px;font-weight:600;letter-spacing:-.8px}
+[data-surface=workspace] .ministry-avatar{border-width:1px;box-shadow:0 0 0 4px white;background:#0c2f49}
+[data-surface=workspace] .ministry-grid{gap:24px;padding-top:25px}
+[data-surface=workspace] .ministry-group h2{color:#657988;font-size:9px;letter-spacing:1.7px;font-weight:600}
+[data-surface=workspace] .ministry-items{gap:10px}
+[data-surface=workspace] .ministry-item{background:linear-gradient(110deg,#12354f,#0d2a42);border:1px solid #24475e;border-bottom-color:#7e7958;border-radius:10px;box-shadow:0 4px 10px #06273e06;padding:14px;min-height:68px;gap:12px}
+[data-surface=workspace] .ministry-item strong{font-size:10px;letter-spacing:1px;font-weight:550}
+[data-surface=workspace] .ministry-item small{font-size:9px;color:#bbcad4}
+[data-surface=workspace] .ministry-item>svg{color:#d2ba80;width:23px;height:23px}
+[data-surface=workspace] .ministry-item>b{color:#9bb0bf;font-size:20px}
+[data-surface=workspace] .ministry-signature{border-radius:12px;border-color:#9b875e;padding:22px 15px;background:linear-gradient(120deg,#0a2a42,#143b53)}
+
+/* Website: composição editorial e menos ornamentação, sem trocar a marca. */
+body[data-surface=website]{background:radial-gradient(ellipse at 75% 12%,#24465d65,transparent 40%),#071f33;padding-bottom:0}
+[data-surface=website] .site-header{border-bottom-color:#ffffff12;height:105px}
+[data-surface=website] .site-header .brand{font-size:28px}.site-header nav>a:not(.button){font-weight:450}
+[data-surface=website] .hero{padding-top:68px;padding-bottom:85px;gap:80px}
+[data-surface=website] .hero h1{font-size:clamp(48px,5.7vw,76px);line-height:1.12;letter-spacing:-3px;font-weight:500}
+[data-surface=website] .hero h1 em{font-weight:500;color:#e3c78e}
+[data-surface=website] .eyebrow{font-size:9px;letter-spacing:2.3px;color:#d1b782}
+[data-surface=website] .lead{font-size:16px;line-height:1.95;color:#b8c8d4;max-width:460px}
+[data-surface=website] .button{border-radius:9px;font-weight:550;font-size:12px}
+[data-surface=website] .hero .button,[data-surface=website] .site-header .button{background:linear-gradient(110deg,#ead5a7,#dbbc7c);border-color:#e4c991;box-shadow:0 6px 18px #0001}
+[data-surface=website] .reference-phone{transform:rotate(1.5deg);box-shadow:0 30px 70px #0005;outline-color:#bdac88}
+[data-surface=website] .reference-glow{background:linear-gradient(90deg,transparent,#bc9f67,transparent);opacity:.4;height:1px;box-shadow:0 0 30px 5px #dca54d12}
+[data-surface=website] .reference-caption{font-size:10px;color:#b1c2cf;margin-top:32px;gap:9px}
+[data-surface=website] .features{border-color:#ffffff14;padding-top:60px;padding-bottom:70px;gap:42px}
+[data-surface=website] .features article{border-color:#ffffff1a}
+[data-surface=website] .section-title h2,[data-surface=website] .privacy h2{font-size:30px;font-weight:500;line-height:1.35;letter-spacing:-.7px}
+[data-surface=website] .features h3{font-size:23px;font-weight:500;letter-spacing:-.4px}
+[data-surface=website] .features article p,[data-surface=website] .privacy p{font-size:13px;color:#b6c7d3;line-height:1.95}
+[data-surface=website] .privacy{border-color:#ffffff24;background:linear-gradient(120deg,#102f47,#0b273d);border-radius:16px;padding-top:43px;padding-bottom:43px}
+[data-surface=website] .privacy-symbol{font-size:62px;color:#b9a070}
+[data-surface=website] .privacy .button{color:#e5cd9b;border-color:#9c875f;background:transparent}
+[data-surface=website] .site-footer{border-color:#ffffff14;font-size:11px}
+
+/* Acesso: painel limpo e alinhado ao workspace, sem alterar o fluxo de autenticação. */
+body[data-surface=access]{background:radial-gradient(ellipse at 5% 5%,#1d3e5860,transparent 55%),#071f33;padding-bottom:0}
+[data-surface=access] .access-header{height:105px;border-bottom:1px solid #ffffff12}
+[data-surface=access] .access-layout{gap:90px;padding-top:78px;padding-bottom:95px}
+[data-surface=access] .access-intro h1{font-size:clamp(39px,4.4vw,57px);font-weight:450;line-height:1.2;letter-spacing:-1.8px}
+[data-surface=access] .access-intro h1 em{font-family:var(--po-font);font-style:normal;color:#e3c78e;font-weight:450}
+[data-surface=access] .access-intro>p:not(.eyebrow){color:#b6c7d3;font-size:13px;line-height:1.95}
+[data-surface=access] .access-principles{gap:22px;margin:35px 0;color:#c4ab78}
+[data-surface=access] .access-principles strong{font-size:12px;font-weight:450;color:#d2dce4}
+[data-surface=access] .access-panel{background:#fff;border:1px solid #d6dfe6;border-radius:18px;padding:35px;box-shadow:0 24px 60px #0002}
+[data-surface=access] .access-panel h2{font-size:26px;letter-spacing:-.8px;font-weight:550;line-height:1.3}
+[data-surface=access] .access-panel .eyebrow{font-size:8px;letter-spacing:1.7px;color:#887044}
+[data-surface=access] .access-panel>p:not(.eyebrow){font-size:12px;color:#657786;line-height:1.9}
+[data-surface=access] .access-panel .notice{border:1px solid #e6e0d1;border-left:2px solid #b5a071;background:#faf8f2;color:#776847;border-radius:8px;padding:16px;line-height:1.9}
+[data-surface=access] .access-panel .button{border-radius:9px;font-size:12px;font-weight:500}
+[data-surface=access] .access-header>.button{border-color:#ffffff35;color:#d9e3ea;font-size:11px}
+
+/* Estúdio: as mesmas decisões de acabamento também ficam visíveis na galeria. */
+[data-surface=studio] .studio-sidebar{background:linear-gradient(165deg,#0d2d47,#071d30);border-right:1px solid #244054}
+[data-surface=studio] .studio-topbar{background:#ffffffdb;backdrop-filter:blur(12px);border-bottom-color:var(--po-border)}
+[data-surface=studio] .studio-intro h1{font-weight:550;letter-spacing:-1.2px}
+[data-surface=studio] .studio-swatch{border-radius:12px;box-shadow:var(--po-shadow)}
+[data-surface=studio] .studio-section-title h2{font-weight:550}
+
+@media(max-width:1100px){[data-surface=workspace] .panel-header h1{font-size:28px}[data-surface=workspace] .sidebar{padding-left:15px;padding-right:15px}}
+@media(max-width:800px){
+  [data-surface=workspace] .demo-banner{font-size:7px;letter-spacing:.4px;min-height:30px}
+  [data-surface=workspace] .sidebar{padding-top:25px;top:30px;height:calc(100dvh - 30px)}
+  [data-surface=workspace] .app-header{height:65px;background:#ffffffed}
+  [data-surface=workspace] .panel-header{display:block;margin-bottom:20px}
+  [data-surface=workspace] .panel-header h1{font-size:27px;letter-spacing:-1px}
+  [data-surface=workspace] #content{padding-top:25px}
+  [data-surface=workspace] .panel-selector{min-width:0;margin-top:18px}
+  [data-surface=workspace] .panel-welcome{padding:26px 24px;border-radius:16px}
+  [data-surface=workspace] .panel-welcome h2{font-size:25px;line-height:1.25;margin-top:15px;letter-spacing:-.8px}
+  [data-surface=workspace] .panel-welcome p{font-size:11px;line-height:1.9;margin-bottom:20px}
+  [data-surface=workspace] .panel-metrics{gap:11px;margin:18px 0}
+  [data-surface=workspace] .panel-metric.po-card{padding:16px 14px;border-radius:13px}
+  [data-surface=workspace] .panel-metric-label{font-size:10px}
+  [data-surface=workspace] .panel-metric-label>span{width:27px;height:27px;border-radius:8px}
+  [data-surface=workspace] .panel-metric>strong{font-size:31px;margin:11px 0 8px}
+  [data-surface=workspace] .panel-metric-detail{font-size:9px;line-height:1.6}
+  [data-surface=workspace] .panel-main-grid>.po-card,[data-surface=workspace] .panel-indicators{padding:22px 19px;border-radius:15px}
+  [data-surface=workspace] .panel-assessor.po-card{padding:25px}
+  [data-surface=workspace] .panel-assessor h2{font-size:27px}
+  [data-surface=workspace] .bottom-navigation{border-top-color:#dfe6ed;background:#ffffffed;box-shadow:0 -4px 20px #06273e04;padding-top:10px}
+  [data-surface=workspace] .bottom-navigation a{font-size:9px;color:#6b7d8c;gap:5px}
+  [data-surface=workspace] .bottom-navigation a[aria-current=page]{color:#0b304d;font-weight:600}
+  [data-surface=workspace] .bottom-navigation a[aria-current=page] svg{color:#9b7b3b}
+  [data-surface=workspace] .ministry-profile h1{font-size:25px}
+  [data-surface=workspace] .ministry-item{padding:14px 15px;min-height:66px;border-radius:9px}
+  [data-surface=workspace] .ministry-item strong{font-size:11px;letter-spacing:1px}
+  [data-surface=workspace] .ministry-item small{font-size:10px}
+  [data-surface=website] .site-header{height:91px}
+  [data-surface=website] .site-header .brand{font-size:24px}
+  [data-surface=website] .hero{padding-top:45px;padding-bottom:60px;gap:42px}
+  [data-surface=website] .hero h1{font-size:51px;letter-spacing:-2px;line-height:1.14}
+  [data-surface=website] .lead{font-size:14px;line-height:1.95}
+  [data-surface=website] .reference-phone{transform:none}
+  [data-surface=website] .features{padding-top:40px;padding-bottom:45px;gap:30px}
+  [data-surface=website] .privacy{border-radius:0;padding-top:32px;padding-bottom:32px}
+  [data-surface=access] .access-header{height:91px}
+  [data-surface=access] .access-layout{gap:27px;padding-top:36px;padding-bottom:50px}
+  [data-surface=access] .access-intro h1{font-size:41px;line-height:1.18}
+  [data-surface=access] .access-panel{padding:27px 23px;border-radius:15px}
+  [data-surface=access] .access-panel h2{font-size:25px}
+}
+@media(prefers-reduced-motion:no-preference){.po-button,.panel-metric,.nav-item{transition:background .15s,border-color .15s,box-shadow .15s}.panel-metric:hover{box-shadow:0 5px 15px #06273e08}}
