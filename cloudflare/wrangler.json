@@ -24,5 +24,12 @@
     "ACCESS_AUD": "",
     "ACCESS_OWNER_EMAIL": ""
   },
+  "ratelimits": [
+    {
+      "name": "AUTH_RATE_LIMITER",
+      "namespace_id": "73920461",
+      "simple": { "limit": 20, "period": 60 }
+    }
+  ],
   "observability": { "enabled": false }
 }
