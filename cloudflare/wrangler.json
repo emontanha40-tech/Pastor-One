@@ -15,6 +15,11 @@
     "not_found_handling": "none"
   },
   "vars": {
+    "AUTH_MODE": "",
+    "AUTH_ORIGIN": "",
+    "AUTH_OWNER_EMAIL": "",
+    "AUTH_GOOGLE_CLIENT_ID": "",
+    "AUTH_SESSION_VERSION": "",
     "ACCESS_TEAM_DOMAIN": "",
     "ACCESS_AUD": "",
     "ACCESS_OWNER_EMAIL": ""

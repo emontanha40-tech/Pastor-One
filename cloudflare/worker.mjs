@@ -1,6 +1,7 @@
-// Gateway do preview privado: não é backend pastoral nem autenticação substituta.
-// O Access continua obrigatório na borda. Validamos também seu JWT assinado.
+// Gateway do preview privado, sem backend pastoral. Access é o modo original;
+// Google OIDC exige seleção e configuração explícitas, sem fallback anônimo.
 import {packageFiles} from './package-files.mjs';
+import {ownerGate} from './owner-auth.mjs';
 
 const allowedAssets=new Set(packageFiles.map(p=>'/'+p.replace(/^public\//,'')));
 const securityHeaders={
@@ -52,8 +53,16 @@ export async function verifyAccess(request,env,fetcher=fetch){
 }
 export default {
   async fetch(request,env){
+    let sessionHeaders;
+    if(env.AUTH_MODE==='google-oidc'){
+      const gate=await ownerGate(request,env);
+      if(gate.response)return secured(gate.response,request.method==='HEAD');
+      sessionHeaders=gate.headers;
+    }else{
+    if(env.AUTH_MODE&&env.AUTH_MODE!=='cloudflare-access')return message('Modo de autenticação inválido.',503);
     if(!configuration(env))return message('Preview privado ainda não configurado.',503);
     if(!await verifyAccess(request,env))return message('Acesso não autorizado.',403);
+    }
     if(!['GET','HEAD'].includes(request.method))return message('Método não permitido.',405);
     let pathname;
     try{pathname=decodeURIComponent(new URL(request.url).pathname);}catch{return message('Caminho inválido.',400);}
@@ -63,7 +72,11 @@ export default {
     const asset=pathname.endsWith('/')?pathname+'index.html':pathname;
     if(!allowedAssets.has(asset))return message('Não encontrado.',404);
     const url=new URL(request.url);url.pathname=pathname;
-    try{return secured(await env.ASSETS.fetch(new Request(url,request)),request.method==='HEAD');}
+    try{
+      const response=secured(await env.ASSETS.fetch(new Request(url,request)),request.method==='HEAD');
+      for(const cookie of sessionHeaders?.getSetCookie()||[])response.headers.append('Set-Cookie',cookie);
+      return response;
+    }
     catch{return message('Recurso temporariamente indisponível.',503);}
   },
 };
