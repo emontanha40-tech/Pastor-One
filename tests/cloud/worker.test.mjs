@@ -83,7 +83,9 @@ test('Raiz retorna à aplicação; HEAD preserva status sem corpo do ativo',asyn
 test('Configuração de publicação mantém URLs desativadas e Worker antes dos ativos',async()=>{
   const cfg=JSON.parse(await readFile(new URL('../../cloudflare/wrangler.json',import.meta.url),'utf8'));
   assert.equal(cfg.workers_dev,false);assert.equal(cfg.preview_urls,false);assert.equal(cfg.assets.run_worker_first,true);
-  assert.equal(cfg.routes,undefined);assert.equal(cfg.vars.ACCESS_OWNER_EMAIL,'');
+  assert.equal(cfg.routes,undefined);assert.equal(cfg.vars,undefined);
+  assert.equal(cfg.name,'pastor-one');assert.equal(cfg.keep_vars,true);
+  assert.equal(cfg.secrets,undefined);
   assert.equal(cfg.build.cwd,'.');
   assert.equal(cfg.build.command,'node scripts/package-cloud.mjs');
   assert.equal(cfg.d1_databases,undefined);assert.equal(cfg.kv_namespaces,undefined);
@@ -92,7 +94,7 @@ test('Rate limiter tem binding compatível e namespace único nesta configuraç�
   const cfg=JSON.parse(await readFile(new URL('../../cloudflare/wrangler.json',import.meta.url),'utf8'));
   assert.deepEqual(cfg.ratelimits,[{name:'AUTH_RATE_LIMITER',namespace_id:'73920461',simple:{limit:20,period:60}}]);
   assert.equal(new Set(cfg.ratelimits.map(r=>r.namespace_id)).size,cfg.ratelimits.length);
-  assert.equal(cfg.vars.AUTH_RATE_LIMITER,undefined);
+  assert.equal(cfg.vars?.AUTH_RATE_LIMITER,undefined);
   // Este teste não comprova exclusividade na conta Cloudflare.
 });
 test('Pacote contém somente a lista fechada, com bytes iguais às fontes',async()=>{

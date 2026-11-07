@@ -38,6 +38,7 @@ test('Sessão criptografada do proprietário libera ativo e mantém cookie segur
   const response=await worker.fetch(request('/demo/',{headers:{Cookie:await session()}}),env);
   assert.equal(response.status,200);assert.equal(await response.text(),'PRIVATE-ASSET');
   assert.equal(response.headers.get('Cache-Control'),'no-store');
+  assert.match(response.headers.get('Content-Security-Policy'),/form-action 'self'$/);
   const cookie=response.headers.getSetCookie().find(c=>c.startsWith('__Host-pastor-one.session='));
   assert.ok(cookie);for(const flag of ['HttpOnly','Secure','SameSite=Lax','Path=/'])assert.ok(cookie.includes(flag));
   assert.equal(cookie.includes('Domain='),false);
@@ -80,6 +81,7 @@ test('Login gera CSRF pela biblioteca; POST sem CSRF não libera sessão',async(
   const headers={'CF-Connecting-IP':'192.0.2.1'};
   const login=await worker.fetch(request('/auth/signin',{headers}),env);
   assert.equal(login.status,200);assert.ok((await login.text()).includes('Continuar com Google'));
+  assert.match(login.headers.get('Content-Security-Policy'),/form-action 'self' https:\/\/accounts\.google\.com$/);
   assert.ok(login.headers.getSetCookie().some(c=>c.startsWith('__Host-pastor-one.csrf=')&&c.includes('HttpOnly')&&c.includes('Secure')));
   const forged=await worker.fetch(request('/auth/signin/google',{method:'POST',headers:{...headers,Origin:origin,'Content-Type':'application/x-www-form-urlencoded'},body:'csrfToken=forged'}),env);
   assert.equal(forged.headers.getSetCookie().some(c=>c.startsWith('__Host-pastor-one.session=')),false);

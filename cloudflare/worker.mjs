@@ -11,9 +11,12 @@ const securityHeaders={
   'X-Frame-Options':'DENY',
   'Content-Security-Policy':"default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; worker-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
 };
-function secured(response,head=false){
+function secured(response,head=false,googleLogin=false){
   const headers=new Headers(response.headers);
   for(const [name,value]of Object.entries(securityHeaders))headers.set(name,value);
+  // A política da página que contém o formulário também governa seu redirect.
+  // Somente o login permite a origem exata do Google; ativos privados não mudam.
+  if(googleLogin)headers.set('Content-Security-Policy',securityHeaders['Content-Security-Policy'].replace("form-action 'self'","form-action 'self' https://accounts.google.com"));
   return new Response(head?null:response.body,{status:response.status,statusText:response.statusText,headers});
 }
 const message=(body,status)=>secured(new Response(body,{status,headers:{'Content-Type':'text/plain; charset=utf-8'}}));
@@ -56,7 +59,7 @@ export default {
     let sessionHeaders;
     if(env.AUTH_MODE==='google-oidc'){
       const gate=await ownerGate(request,env);
-      if(gate.response)return secured(gate.response,request.method==='HEAD');
+      if(gate.response)return secured(gate.response,request.method==='HEAD',request.method==='GET'&&new URL(request.url).pathname==='/auth/signin'&&gate.response.status===200);
       sessionHeaders=gate.headers;
     }else{
     if(env.AUTH_MODE&&env.AUTH_MODE!=='cloudflare-access')return message('Modo de autenticação inválido.',503);
