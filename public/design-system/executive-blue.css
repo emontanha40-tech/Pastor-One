@@ -74,7 +74,9 @@ body[data-surface=website],body[data-surface=access] {background:var(--po-execut
 [data-surface=access] .access-panel .button {min-height:44px}
 [data-surface=studio] .studio-brand {display:flex;flex-direction:column;gap:0;color:#fff;text-align:center;line-height:1.2}
 [data-surface=studio] .studio-brand img {width:46px;height:50px}
-[data-surface=studio] .studio-brand>span {color:var(--po-gold-400)}
+[data-surface=studio] .studio-brand .studio-wordmark {color:#fff;white-space:nowrap}
+[data-surface=studio] .studio-wordmark>span {color:var(--po-gold-400)}
+[data-surface=website] .site-footer .brand {flex-direction:row;flex-wrap:wrap;gap:5px!important}
 @media(max-width:800px) {
   body[data-surface=workspace][data-page] .app-header {display:flex;position:relative}
   body[data-surface=workspace] {padding-bottom:calc(90px + env(safe-area-inset-bottom))}
@@ -196,4 +198,9 @@ body[data-surface=workspace]::before {
 @media(prefers-reduced-motion:reduce) {
   body[data-surface=workspace]::before,[data-surface=workspace] .card,[data-surface=workspace] .stat {animation:none}
   [data-surface=workspace] * {scroll-behavior:auto!important}
+}
+
+/* A coluna mobile não pode crescer para a largura mínima da tabela rolável. */
+@media(max-width:760px) {
+  [data-surface=studio] .studio-grid {grid-template-columns:minmax(0,1fr)}
 }

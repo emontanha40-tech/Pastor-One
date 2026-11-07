@@ -30,6 +30,7 @@ for(const [name,url,heading] of [
     await page.goto(url);
     if(name==='website')await expect(page.locator('h1')).toContainText('Liderar. Cuidar.');
     else await expect(page.getByRole('heading',{name:heading,exact:true})).toBeVisible();
+    if(name==='acesso')await expect(page.locator('.access-panel')).toHaveAttribute('aria-busy','false');
     await page.evaluate(()=>document.fonts.ready);
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
     await expect(page).toHaveScreenshot(`${name}.png`,{fullPage:true});
