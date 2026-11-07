@@ -1,0 +1,14 @@
+/* Complementos iOS: não altera autenticação, armazenamento ou identidade visual. */
+html {min-height:100%;scroll-padding-bottom:calc(110px + env(safe-area-inset-bottom))}
+body {min-height:100vh;min-height:100dvh}
+@media(display-mode:standalone) {
+  body {padding-top:env(safe-area-inset-top);background-color:#19475d}
+}
+@media(max-width:800px),(max-height:500px),(pointer:coarse) {
+  dialog {max-width:calc(100vw - 24px - env(safe-area-inset-left) - env(safe-area-inset-right));max-height:calc(100dvh - 32px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow:auto;scroll-padding-block:24px}
+  input,select,textarea {font-size:16px;scroll-margin-block:24px}
+  .dialog-actions {flex-wrap:wrap}
+  .dialog-actions button,.dialog-top button {min-height:44px;min-width:44px}
+  [data-surface=access] .access-header {padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+}
+/* O dialog modal mantém a navegação atrás do backdrop enquanto o teclado abre. */

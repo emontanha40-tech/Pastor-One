@@ -89,7 +89,7 @@ test('Configuração de publicação mantém URLs desativadas e Worker antes dos
   assert.equal(cfg.d1_databases,undefined);assert.equal(cfg.kv_namespaces,undefined);
 });
 test('Pacote contém somente a lista fechada, com bytes iguais às fontes',async()=>{
-  const root=new URL('../../',import.meta.url);const output=new URL('../../dist/pastor-one-cloud/',import.meta.url);
+  const root=new URL('../../',import.meta.url);const output=new URL('../../dist/pastor-one-cloud-pwa/',import.meta.url);
   async function inventory(url,prefix=''){
     const files=[];
     for(const e of await readdir(url,{withFileTypes:true})){

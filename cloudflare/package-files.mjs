@@ -18,4 +18,13 @@ export const packageFiles = Object.freeze([
   'public/design-system/icons.svg',
   'public/design-system/lucide-LICENSE.txt',
   'public/marca.svg',
+  'public/pwa/manifest.webmanifest',
+  'public/pwa/ios.css',
+  'public/pwa/apple-touch-icon.png',
+  'public/pwa/icon-192.png',
+  'public/pwa/icon-512.png',
+  'public/pwa/icon-maskable-512.png',
+  'public/pwa/splash-1320x2868.png',
+  'public/pwa/splash-2868x1320.png',
+
 ]);

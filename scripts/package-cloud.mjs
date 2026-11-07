@@ -8,7 +8,7 @@ import {packageFiles} from '../cloudflare/package-files.mjs';
 const root=await realpath(fileURLToPath(new URL('../',import.meta.url)));
 if(await realpath(process.cwd())!==root)throw new Error('Execute somente na raiz física do Pastor One.');
 if(process.argv.length!==2)throw new Error('Este comando não aceita argumentos.');
-const output=path.join(root,'dist/pastor-one-cloud');
+const output=path.join(root,'dist/pastor-one-cloud-pwa');
 const digest=bytes=>createHash('sha256').update(bytes).digest('hex');
 async function safePath(relative) {
   let current=root;
@@ -26,7 +26,7 @@ for(const source of packageFiles){
   if(!(await lstat(file)).isFile())throw new Error('Origem irregular: '+source);
   contents.set(source.replace(/^public\//,''),await readFile(file));
 }
-await safePath('dist/pastor-one-cloud');
+await safePath('dist/pastor-one-cloud-pwa');
 let exists=false;
 try {await lstat(output);exists=true;}catch(e){if(e.code!=='ENOENT')throw e;}
 if(!exists){
@@ -54,8 +54,8 @@ for(const [relative,bytes]of contents){
   if(digest(await readFile(path.join(output,relative)))!==digest(bytes))throw new Error('Pacote divergente; nada será sobrescrito: '+relative);
 }
 const manifest=Object.fromEntries([...contents].map(([rel,bytes])=>[rel,digest(bytes)]));
-const reportPath=await safePath('artifacts/fase1-cloud/package-manifest.json');
+const reportPath=await safePath('artifacts/pwa/package-manifest.json');
 await mkdir(path.dirname(reportPath),{recursive:true});
 try {await writeFile(reportPath,JSON.stringify(manifest,null,2)+'\n',{flag:'wx'});}
 catch(e){if(e.code!=='EEXIST'||JSON.stringify(JSON.parse(await readFile(reportPath,'utf8')))!==JSON.stringify(manifest))throw e;}
-console.log(JSON.stringify({output:path.relative(root,output),files:contents.size,integrity:'SHA-256 conferido',existingPackage:exists,manifest:'artifacts/fase1-cloud/package-manifest.json'},null,2));
+console.log(JSON.stringify({output:path.relative(root,output),files:contents.size,integrity:'SHA-256 conferido',existingPackage:exists,manifest:'artifacts/pwa/package-manifest.json'},null,2));

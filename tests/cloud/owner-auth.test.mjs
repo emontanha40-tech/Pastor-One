@@ -98,3 +98,10 @@ test('Corpo excessivo sem Content-Length é recusado antes do OAuth',async()=>{
   const result=await worker.fetch(request('/auth/signin/google',{method:'POST',headers:{Origin:origin,'CF-Connecting-IP':'192.0.2.1'},body:'x'.repeat(8193)}),env);
   assert.equal(result.status,413);
 });
+test('Manifest e ícones PWA continuam privados e exigem sessão válida',async()=>{
+  for(const path of ['/pwa/manifest.webmanifest','/pwa/apple-touch-icon.png','/pwa/splash-1320x2868.png']){
+    assert.equal((await worker.fetch(request(path),env)).status,401);
+    const response=await worker.fetch(request(path,{headers:{Cookie:await session()}}),env);
+    assert.equal(response.status,200);assert.equal(response.headers.get('Cache-Control'),'no-store');
+  }
+});

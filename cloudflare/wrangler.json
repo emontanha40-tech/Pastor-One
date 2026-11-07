@@ -9,7 +9,7 @@
     "command": "node scripts/package-cloud.mjs"
   },
   "assets": {
-    "directory": "../dist/pastor-one-cloud",
+    "directory": "../dist/pastor-one-cloud-pwa",
     "binding": "ASSETS",
     "run_worker_first": true,
     "not_found_handling": "none"
