@@ -84,6 +84,8 @@ test('Configuração de publicação mantém URLs desativadas e Worker antes dos
   const cfg=JSON.parse(await readFile(new URL('../../cloudflare/wrangler.json',import.meta.url),'utf8'));
   assert.equal(cfg.workers_dev,false);assert.equal(cfg.preview_urls,false);assert.equal(cfg.assets.run_worker_first,true);
   assert.equal(cfg.routes,undefined);assert.equal(cfg.vars.ACCESS_OWNER_EMAIL,'');
+  assert.equal(cfg.build.cwd,'.');
+  assert.equal(cfg.build.command,'node scripts/package-cloud.mjs');
   assert.equal(cfg.d1_databases,undefined);assert.equal(cfg.kv_namespaces,undefined);
 });
 test('Pacote contém somente a lista fechada, com bytes iguais às fontes',async()=>{

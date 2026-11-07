@@ -159,3 +159,48 @@ Não foi adicionado script de deploy nem automação ao conectar Git.
 - [Validação de JWT do Access](https://developers.cloudflare.com/cloudflare-one/access-controls/applications/http-apps/authorization-cookie/validating-json/)
 
 Preparação local não equivale a implantação, privacidade remota comprovada ou produção.
+
+## Atualização local — auditoria para GitHub e beta privado
+
+Verificação em 06/11/2026, exclusivamente no Pastor-One:
+
+- `main` em `07ee0e1f8f6139294c94a2c4120c84837f2c2766`, preservando os dois commits
+  anteriores, sem remoto e sem alterações no índice. Nenhum novo commit nesta auditoria.
+- Instalação local pendente de commit: Wrangler `4.158.0`, versão exata em package.json
+  e lockfile v3. Node `26.13.0` e npm `11.20.0`. As entradas anteriores do lockfile foram
+  preservadas; novas dependências usam o registro oficial npm e hashes de integridade.
+- Correção pequena: `build.cwd` passou de `..` para `.`, pois a versão instalada do
+  Wrangler interpreta esse diretório em relação ao processo iniciado na raiz. O caminho
+  anterior fazia o build procurar o script acima do Pastor-One. O empacotador continua
+  exigindo execução na raiz física; não executar o Wrangler a partir de outro diretório.
+- `wrangler types` e `wrangler types --check`, sem tipos de runtime, executados com
+  configuração explícita, HOME de ferramentas isolado e telemetria desativada. O build
+  local concluiu e os tipos foram conferidos. Não foi usado comando de deploy, nem
+  mesmo em dry-run; não houve login, recurso remoto ou servidor iniciado.
+- 23 testes aprovados (dez de Cloud e 13 da API). Pacote de 17 arquivos novamente
+  conferido por SHA-256. `git diff --check` e `git fsck --full` sem erros.
+- Revisados 77 arquivos rastreados e 75 blobs textuais do histórico; dez blobs binários
+  correspondem às referências visuais já revisadas como sintéticas. Sem caminhos
+  sensíveis ou links rastreados e sem ocorrências dos padrões de chaves, tokens,
+  credenciais em URL e CPF verificados. Não é garantia absoluta de ausência de segredos.
+- `.env`, `.dev.vars`, caches, dependências, `.wrangler`, dist, artefatos e backups
+  continuam excluídos. Nenhum `.env` ou `.dev.vars` foi aberto.
+- A conexão GitHub identificou `emontanha40-tech`; a consulta direta ao repositório
+  `emontanha40-tech/pastor-one` retornou 404 e a busca de nome na conta não retornou
+  resultados. Isso não comprova inexistência de repositório privado fora das permissões
+  da conexão. Não foi criado repositório nem configurado remoto.
+
+Pendências para revisão antes de qualquer envio: package.json, package-lock.json,
+cloudflare/wrangler.json, tests/cloud/worker.test.mjs e este relatório. O teste da
+configuração agora exige explicitamente o diretório de build corrigido.
+
+Próxima sequência controlada: aprovar os arquivos e um commit local; confirmar a
+disponibilidade/permissões do nome GitHub; autorizar, se necessário, criar o repositório
+**privado e vazio**, sem README/licença/commit automático; aprovar separadamente o
+remoto e o primeiro push. Nenhum workflow de deploy automático deve ser ativado.
+
+Somente depois: confirmar conta/identidade Cloudflare, configurar a política real
+Access sem liberar URLs, validar o runtime e autorizar o deploy e ativação HTTPS em
+etapa própria. A restrição atual é do preview de um proprietário; não implementa
+autorização multiusuário nem isolamento de dados pastorais. Não ampliar a lista de
+usuários sem homologar a autorização no backend e o isolamento por proprietário/organização.
