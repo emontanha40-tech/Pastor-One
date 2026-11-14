@@ -1,0 +1,50 @@
+# ENSAIO LOCAL da porta de entrada — aplicado POR CIMA do compose real de produção (compose.gateway.yml),
+# para testar exatamente a mesma configuração. Somente dados fictícios; só portas em 127.0.0.1 (18443 e 18900).
+# Não toca nos contêineres do Meu Assessor (outro projeto Docker: pastor-one-ensaio). Use: ensaio/rodar-ensaio.sh
+services:
+  caddy:
+    ports: !override
+      - "127.0.0.1:18443:18443"
+    volumes: !override
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./dist/site:/srv/pastor-one:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+  oauth2-proxy:
+    environment:
+      OAUTH2_PROXY_OIDC_ISSUER_URL: http://oidc-falso:18900
+      OAUTH2_PROXY_SKIP_OIDC_DISCOVERY: "true"
+      OAUTH2_PROXY_LOGIN_URL: http://127.0.0.1:18900/authorize
+      OAUTH2_PROXY_REDEEM_URL: http://oidc-falso:18900/token
+      OAUTH2_PROXY_OIDC_JWKS_URL: http://oidc-falso:18900/jwks
+      OAUTH2_PROXY_REDIRECT_URL: https://localhost:18443/oauth2/callback
+    volumes: !override
+      - ./ensaio/segredos-ensaio:/run/segredos:ro
+
+  oidc-falso:
+    image: node:22-alpine
+    command: ["node", "/ensaio/oidc-falso.mjs"]
+    environment:
+      ISSUER: http://oidc-falso:18900
+      EMAIL_DONO: dono@exemplo.invalid
+    volumes:
+      - ./ensaio/oidc-falso.mjs:/ensaio/oidc-falso.mjs:ro
+    ports:
+      - "127.0.0.1:18900:18900"
+    networks: [saida]
+
+  backend-falso:
+    image: node:22-alpine
+    command: ["node", "/ensaio/backend-falso.mjs"]
+    volumes:
+      - ./ensaio/backend-falso.mjs:/ensaio/backend-falso.mjs:ro
+    networks:
+      entrada:
+        aliases: [app]   # o Caddy chama "app:8000", igual à produção
+
+networks:
+  entrada:
+    external: false
+    internal: true
+    name: pastor-one-ensaio_entrada

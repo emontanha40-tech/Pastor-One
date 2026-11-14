@@ -1,0 +1,122 @@
+# Pastor One na AWS — porta de entrada única (HTTPS).
+# O mesmo arquivo serve a produção e o ensaio local; só mudam as variáveis:
+#   DOMINIO_APP   produção: app.<seu-domínio>         ensaio: localhost:8443
+#   CADDY_TLS     produção: e-mail para o Let's Encrypt  ensaio: internal (certificado local)
+#   UPSTREAM_API  produção: app:8000 (backend v3)       ensaio: backend-falso:8000
+# Regras (iguais às do Worker que já foi testado):
+#   - tudo exige o login Google do dono (oauth2-proxy), menos /oauth2/* e /saude;
+#   - /api/v1 só repassa a lista fechada de rotas; o resto da API devolve 404;
+#   - POST exige Origin igual ao próprio endereço (CSRF) e JSON de até 8 KB;
+#   - nada de /webhook, Evolution, banco, n8n ou interface antiga: 404.
+{
+	admin off
+	skip_install_trust
+}
+
+{$DOMINIO_APP} {
+	tls {$CADDY_TLS}
+	encode zstd gzip
+
+	header {
+		defer
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "no-referrer"
+		X-Frame-Options "DENY"
+		Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; worker-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
+		Cache-Control "no-store"
+		-Server
+		-Via
+	}
+
+	# 1) Portão Google (início do login, retorno do Google e saída).
+	handle /oauth2/* {
+		reverse_proxy oauth2-proxy:4180 {
+			header_up X-Real-IP {remote_host}
+			header_up X-Forwarded-Uri {uri}
+		}
+	}
+
+	# 2) Saúde para o monitoramento: só "ok" ou erro, sem detalhes internos.
+	handle /saude {
+		reverse_proxy {$UPSTREAM_API} {
+			rewrite /health
+			@ok status 2xx
+			handle_response @ok {
+				respond "ok" 200
+			}
+			handle_response {
+				respond "indisponivel" 503
+			}
+		}
+	}
+
+	# 3) API do Meu Assessor: exige o portão Google E a sessão própria do backend.
+	handle /api/* {
+		forward_auth oauth2-proxy:4180 {
+			uri /oauth2/auth
+			@sem_portao status 401 403
+			handle_response @sem_portao {
+				header Content-Type "application/json"
+				respond `{"detail":"Entre com o Google para continuar."}` 401
+			}
+		}
+		route {
+			# O cabeçalho de identidade só existe entre o portão e o Caddy; nunca vai ao backend.
+			request_header -X-Auth-Request-Email
+			request_header -X-Auth-Request-User
+
+			@post_origem_errada expression `{method} == "POST" && {header.Origin} != "https://" + {hostport}`
+			respond @post_origem_errada `{"detail":"Origem recusada."}` 403
+
+			@post_sem_json {
+				method POST
+				not header Content-Type application/json*
+			}
+			respond @post_sem_json `{"detail":"Formato inválido."}` 415
+
+			@longa expression `size({query}) > 200`
+			respond @longa `{"detail":"Consulta inválida."}` 400
+
+			@leitura {
+				method GET HEAD
+				path_regexp ^/api/v1/(?:eu|igrejas|igrejas/\d{1,6}|distrito|fontes|alertas|aniversarios/(?:hoje|proximos|mes/\d{1,2})|agenda|agenda/hoje|visitas|sem-visita|status|membros/contagem|indicadores/[a-z0-9_-]{1,40}(?:/historico)?)$
+			}
+			@envio {
+				method POST
+				path /api/v1/entrar /api/v1/sair /api/v1/confirmar /api/v1/assistente
+			}
+			request_body @envio {
+				max_size 8KB
+			}
+			reverse_proxy @leitura {$UPSTREAM_API}
+			reverse_proxy @envio {$UPSTREAM_API}
+
+			header Content-Type "application/json"
+			respond `{"detail":"Não permitido."}` 404
+		}
+	}
+
+	# 4) Aplicativo (arquivos do pacote fechado): exige o portão Google.
+	handle {
+		forward_auth oauth2-proxy:4180 {
+			uri /oauth2/auth
+			@sem_portao status 401 403
+			handle_response @sem_portao {
+				redir * /oauth2/start?rd={http.request.uri.path} 302
+			}
+		}
+		route {
+			@metodo_errado not method GET HEAD
+			respond @metodo_errado "Método não permitido." 405
+			redir / /pastor/ 302
+			redir /pastor /pastor/ 308
+			redir /demo /demo/ 308
+			redir /conexao /conexao/ 308
+			root * /srv/pastor-one
+			file_server {
+				hide .*
+			}
+		}
+	}
+}

@@ -1,0 +1,83 @@
+# Pastor One na AWS — porta de entrada (Caddy HTTPS + portão Google).
+# FASE 2 em diante (exige autorização). Roda AO LADO do compose do Meu Assessor
+# (preparation/lightsail-24h/compose.production.yml) e entra só na rede interna "entrada" dele.
+#
+#   docker compose -f compose.gateway.yml --env-file gateway.env up -d
+#
+# gateway.env (modo 600, fora do Git — ver gateway.env.exemplo):
+#   DOMINIO_APP, ACME_EMAIL, GOOGLE_CLIENT_ID, PROJETO_BACKEND
+# Segredos em arquivos (modo 600, fora do Git):
+#   segredos/google_client_secret   segredos/cookie_secret   segredos/emails-autorizados.txt
+name: pastor-one-gateway
+
+services:
+  caddy:
+    image: caddy:2.11.9-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"     # só para o certificado e para mandar ao HTTPS
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      DOMINIO_APP: ${DOMINIO_APP:?informe DOMINIO_APP}
+      CADDY_TLS: ${ACME_EMAIL:?informe ACME_EMAIL}
+      UPSTREAM_API: app:8000
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./dist/site:/srv/pastor-one:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    networks: [publico, portal, entrada]
+    read_only: true
+    cap_drop: [ALL]
+    cap_add: [NET_BIND_SERVICE]
+    security_opt: ["no-new-privileges:true"]
+    depends_on: [oauth2-proxy]
+
+  oauth2-proxy:
+    image: quay.io/oauth2-proxy/oauth2-proxy:v7.15.6
+    restart: unless-stopped
+    environment:
+      OAUTH2_PROXY_HTTP_ADDRESS: 0.0.0.0:4180
+      OAUTH2_PROXY_PROVIDER: oidc
+      OAUTH2_PROXY_OIDC_ISSUER_URL: https://accounts.google.com
+      OAUTH2_PROXY_CLIENT_ID: ${GOOGLE_CLIENT_ID:?informe GOOGLE_CLIENT_ID}
+      OAUTH2_PROXY_CLIENT_SECRET_FILE: /run/segredos/google_client_secret
+      OAUTH2_PROXY_COOKIE_SECRET_FILE: /run/segredos/cookie_secret
+      OAUTH2_PROXY_REDIRECT_URL: https://${DOMINIO_APP}/oauth2/callback
+      # Só o(s) e-mail(s) da lista entra(m). Sem --email-domain: nenhum domínio inteiro é liberado.
+      OAUTH2_PROXY_AUTHENTICATED_EMAILS_FILE: /run/segredos/emails-autorizados.txt
+      OAUTH2_PROXY_SCOPE: openid email
+      OAUTH2_PROXY_CODE_CHALLENGE_METHOD: S256
+      OAUTH2_PROXY_UPSTREAMS: static://202
+      OAUTH2_PROXY_REVERSE_PROXY: "true"
+      OAUTH2_PROXY_SKIP_PROVIDER_BUTTON: "true"
+      OAUTH2_PROXY_SET_XAUTHREQUEST: "true"
+      OAUTH2_PROXY_COOKIE_NAME: __Host-pastorone_portal
+      OAUTH2_PROXY_COOKIE_SECURE: "true"
+      OAUTH2_PROXY_COOKIE_HTTPONLY: "true"
+      OAUTH2_PROXY_COOKIE_SAMESITE: lax
+      OAUTH2_PROXY_COOKIE_EXPIRE: 168h
+      OAUTH2_PROXY_COOKIE_CSRF_PER_REQUEST: "true"
+      OAUTH2_PROXY_COOKIE_CSRF_EXPIRE: 15m
+      OAUTH2_PROXY_SHOW_DEBUG_ON_ERROR: "false"
+      OAUTH2_PROXY_REQUEST_LOGGING: "true"
+    volumes:
+      - ./segredos:/run/segredos:ro
+    networks: [portal, saida]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+
+volumes:
+  caddy_data:
+  caddy_config:
+
+networks:
+  publico: {}
+  saida: {}
+  portal:
+    internal: true
+  entrada:
+    external: true
+    name: ${PROJETO_BACKEND:-meu-assessor}_entrada

@@ -1,0 +1,5 @@
+dist/
+segredos/
+ensaio/segredos-ensaio/
+gateway.env
+*.age

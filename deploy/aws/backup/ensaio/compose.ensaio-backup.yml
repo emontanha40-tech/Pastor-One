@@ -1,0 +1,37 @@
+# ENSAIO do backup, aplicado por cima do compose.backup.yml real. Banco e volumes FICTÍCIOS, sem portas.
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: assessor
+      POSTGRES_DB: assessor
+      POSTGRES_PASSWORD_FILE: /run/segredos/senha
+    volumes:
+      - ./ensaio/segredos/senha:/run/segredos/senha:ro
+    networks: [dados]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "assessor"]
+      interval: 2s
+      retries: 30
+
+  backup:
+    volumes: !override
+      - ./ensaio/segredos/pgpass:/run/segredos/pgpass:ro
+      - ./ensaio/segredos/backup_age.pub:/run/segredos/backup_age.pub:ro
+      - evolution_instances:/volumes/evolution_instances:ro
+      - assessor_dados:/volumes/assessor_dados:ro
+      - assessor_credenciais:/volumes/assessor_credenciais:ro
+      - ./ensaio/saida:/saida
+    depends_on:
+      postgres: { condition: service_healthy }
+
+volumes:
+  evolution_instances: { external: false, name: pastor-one-ensaio-backup_evolution_instances }
+  assessor_dados: { external: false, name: pastor-one-ensaio-backup_assessor_dados }
+  assessor_credenciais: { external: false, name: pastor-one-ensaio-backup_assessor_credenciais }
+
+networks:
+  dados:
+    external: false
+    internal: true
+    name: pastor-one-ensaio-backup_dados
