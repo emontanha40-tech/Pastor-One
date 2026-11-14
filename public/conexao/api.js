@@ -1,5 +1,8 @@
 // Cliente fechado da API existente. Nunca armazena tokens, senhas ou respostas.
-const routes = Object.freeze({ sessao: '/eu', igrejas: '/igrejas', distrito: '/distrito', fontes: '/fontes' });
+// Só LEITURA (mesmas rotas que a interface original e o WhatsApp usam). Nada de escrita além do login/saída.
+const routes = Object.freeze({ sessao: '/eu', igrejas: '/igrejas', distrito: '/distrito', fontes: '/fontes',
+  alertas: '/alertas', aniversarios: '/aniversarios/proximos?dias=7', semVisita: '/sem-visita', visitas: '/visitas', status: '/status' });
+const isoDate = (v) => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v);
 const messages = Object.freeze({
   sessao: 'Entre novamente para continuar.',
   negado: 'O acesso foi recusado. A configuração de acesso precisa de revisão.',
@@ -47,6 +50,12 @@ export function createAssessorClient(fetcher = globalThis.fetch, timeoutMs = 100
     return request('/entrar', { usuario: usuario.trim(), senha, codigo });
   };
   client.sair = () => request('/sair', {});
+  // Agenda de um período (datas ISO validadas; nada vindo da tela entra cru na URL).
+  client.agenda = (inicio, fim) => (isoDate(inicio) && isoDate(fim)
+    ? request(`/agenda?inicio=${inicio}&fim=${fim}`) : Promise.reject(new ApiError('entrada')));
+  // Pergunta ao MESMO coordenador do WhatsApp, perfil somente leitura (backend: POST /assistente).
+  client.assistente = (pergunta) => (typeof pergunta === 'string' && pergunta.trim().length >= 2
+    ? request('/assistente', { pergunta: pergunta.trim().slice(0, 2000), canal: 'app' }) : Promise.reject(new ApiError('entrada')));
   return Object.freeze(client);
 }
 

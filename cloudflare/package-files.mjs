@@ -4,6 +4,8 @@ export const packageFiles = Object.freeze([
   'public/demo/index.html',
   'public/demo/demo.js',
   'public/demo/pastor-profile.js',
+  'public/demo/real-data.js',
+  'public/pastor/index.html',
   'public/demo/styles.css',
   'public/demo/painel.css',
   'public/conexao/index.html',

@@ -7,7 +7,7 @@ const read=name=>readFile(new URL('../../'+name,import.meta.url));
 test('Manifest mantém escopo OAuth e conexao na mesma origem, sem identificação privada',async()=>{
   const manifest=JSON.parse(await read('public/pwa/manifest.webmanifest'));
   assert.equal(manifest.display,'standalone');assert.equal(manifest.scope,'/');
-  assert.equal(manifest.start_url,'/demo/#/painel');assert.equal(manifest.id,'/demo/');
+  assert.equal(manifest.start_url,'/pastor/#/painel');assert.equal(manifest.id,'/pastor/');   // WEB-APP-02: o app instalado é o modo real
   assert.equal(manifest.name,'Pastor One');assert.equal(manifest.orientation,undefined);
   for(const icon of manifest.icons)assert.ok(packageFiles.includes('public'+icon.src));
 });
@@ -19,14 +19,14 @@ test('PNGs locais têm dimensões corretas para ícones e splash do iPhone',asyn
   }
 });
 test('Metadados iOS não desabilitam zoom e não registram cache offline',async()=>{
-  for(const name of ['public/demo/index.html','public/conexao/index.html']){
+  for(const name of ['public/demo/index.html','public/conexao/index.html','public/pastor/index.html']){
     const html=(await read(name)).toString();
     assert.match(html,/viewport-fit=cover/);assert.match(html,/crossorigin="use-credentials"/);
     assert.match(html,/apple-touch-icon/);assert.match(html,/apple-touch-startup-image/);
     assert.doesNotMatch(html,/user-scalable=no|maximum-scale=1|serviceWorker|caches\.open/);
   }
   assert.equal(packageFiles.filter(p=>p.startsWith('public/pwa/')).length,8);
-  assert.equal(packageFiles.length,25);
+  assert.equal(packageFiles.length,27);   // +public/demo/real-data.js (modo real, 14/11/2026)
 });
 test('Metadados PWA não abrem exceção na autenticação do Worker',async()=>{
   for(const file of packageFiles.filter(p=>p.startsWith('public/pwa/'))){

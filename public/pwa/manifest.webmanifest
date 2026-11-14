@@ -1,10 +1,10 @@
 {
-  "id": "/demo/",
+  "id": "/pastor/",
   "name": "Pastor One",
   "short_name": "Pastor One",
   "lang": "pt-BR",
   "description": "Pastor One, tudo em um só lugar.",
-  "start_url": "/demo/#/painel",
+  "start_url": "/pastor/#/painel",
   "scope": "/",
   "display": "standalone",
   "background_color": "#19475d",
