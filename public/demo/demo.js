@@ -5,6 +5,7 @@ import { icon } from '../design-system/icons.js';
 import { createAssessorClient, ApiError } from '../conexao/api.js';
 import { loadReal, missingNote, dayLabel } from './real-data.js';
 import { demoPastorProfile, districtHeading } from './pastor-profile.js';
+import { SECOES, TITULOS, mostrarSecao, ligarEventos } from './secoes.js';
 const esc = (value) => String(value).replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $ = (selector) => document.querySelector(selector);
 let exampleDate = '2026-11-05';
@@ -31,10 +32,10 @@ const state = {
 // Demo e real SEPARADOS (missão WEB-APP-02): /demo/ nunca chama a API; /pastor/ (body data-modo="real") nunca mostra dados fictícios.
 const MODO = document.body.dataset.modo === 'real' ? 'real' : 'demo';
 const client = createAssessorClient();
-const mode = { kind: MODO === 'real' ? 'carregando' : 'demo', real: null, error: '', user: '' };
+const mode = { kind: MODO === 'real' ? 'carregando' : 'demo', real: null, error: '', user: '', igrejas: [], igreja: '', estado: {} };
 const isReal = () => mode.kind === 'real';
 const READ_ONLY = 'Somente leitura no app. Registre pelo WhatsApp do Meu Assessor.';
-const pages = [['inicio','Meu ministério','home'],['painel','Painel','home'],['igrejas','Igrejas e membros','people'],['agenda','Minha agenda','calendar'],['visitas','Visitas e cuidado','people'],['projetos','Projetos','project'],['assessor','Meu Assessor','assistant'],['integracoes','Conexões e segurança','settings']];
+const pages = [['inicio','Meu ministério','home'],['painel','Painel','home'],['igrejas','Igrejas e membros','people'],['agenda','Minha agenda','calendar'],['visitas','Visitas e cuidado','people'],['projetos','Projetos','project'],['assessor','Meu Assessor','assistant'],['integracoes','Conexões e segurança','settings'],...Object.entries(TITULOS).filter(([id])=>!['igrejas','projetos'].includes(id)).map(([id,t])=>[id,t,'project'])];
 let toastTimer;
 function toast(text) { $('#toast').textContent = text; $('#toast').hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => { $('#toast').hidden = true; }, 4500); }
 const heading = (eyebrow, title, subtitle, action = '') => `<div class="page-heading"><div><p class="eyebrow">${esc(eyebrow)}</p><h1>${esc(title)}</h1><p>${esc(subtitle)}</p></div><div class="heading-actions">${action}</div></div>`;
@@ -51,29 +52,30 @@ const ministryGroups = [
   { title: 'Dia a dia', entries: [
     ['Painel','home','painel','Visão do seu ministério'],
     ['Igrejas','home','igrejas','Comunidades e indicadores'],
-    ['Membros','people','igrejas','Cadastro e acompanhamento'],
-    ['Aniversários','calendar',null,'Datas para lembrar'],
+    ['Membros','people','membros','Cadastro e acompanhamento'],
+    ['Aniversários','calendar','aniversarios','Datas para lembrar'],
     ['Visitas','people','visitas','Presença e cuidado'],
     ['Agenda','calendar','agenda','Seu dia, organizado'],
   ] },
   { title: 'Planejamento', entries: [
-    ['Meu itinerário','calendar',null,'Consulta por mês e igreja'],
-    ['Agenda da ANP','calendar',null,'Calendário oficial por ano'],
-    ['Itinerário dos departamentais','project',null,'Agenda dos departamentos'],
-    ['Assessor de planejamento','project','assessor','Planos para seu ministério'],
+    ['Meu itinerário','calendar','itinerario','Consulta por mês e igreja'],
+    ['Agenda da ANP','calendar','anp','Calendário oficial por ano'],
+    ['Itinerário dos departamentais','project','departamentais','Agenda dos departamentos'],
+    ['Assessor de planejamento','project','planejador','Planos e cenários por igreja'],
   ] },
   { title: 'Assessores', entries: [
-    ['Meu Secretário','assistant',null,'Manual da Igreja'],
-    ['Nomeações','people',null,'Comissão e quadro de cargos'],
+    ['Meu Secretário','assistant','secretario','Manual da Igreja'],
+    ['Nomeações','people','nomeacoes','Comissão e quadro de cargos'],
+    ['Comissão Intencional','project','comissao','Pauta 7Mount por igreja'],
     ['Projetos e liderança','project','projetos','Acompanhe os próximos passos'],
   ] },
   { title: 'Indicadores e sistema', entries: [
-    ['Indicadores','project',null,'C1S1 e Integrados · fontes oficiais'],
+    ['Indicadores','project','indicadores','C1S1 e Integrados · fontes oficiais'],
     ['Automações','settings','integracoes','Rotinas e conexões'],
   ] },
   { title: 'Área restrita', restricted: true, entries: [
-    ['Finanças','settings',null,'Finanças pessoais'],
-    ['Fidelidade','people',null,'Dízimos e ofertas'],
+    ['Finanças','settings','financas','Finanças pessoais'],
+    ['Fidelidade','people','fidelidade','Dízimos e ofertas'],
   ] },
 ];
 function ministryItem([title,symbol,route,subtitle]) {
@@ -138,10 +140,13 @@ function integrations() {
   return heading('CONEXÕES E SEGURANÇA','Um núcleo. Uma fonte de verdade.','O Pastor One é a interface visual. Dados e regras permanecem no Meu Assessor.')+`<section class="card">${rows.map(([title,status])=>`<div class="status-row"><strong>${esc(title)}</strong><span>${esc(status)}</span></div>`).join('')}<p class="integration-note">A interface original já foi preservada em <strong>/app/</strong>, com login e chamadas à API existente. A integração operacional exige servir os arquivos junto ao backend autenticado. Este preview não conecta ao backend nem solicita credenciais.</p><p class="integration-note">Dados reais só serão usados após validar autorização, isolamento, fontes e acesso. O modo de proprietário único não dispensa proteção dos dados de terceiros.</p></section>`;
 }
 let lastRenderedPage;
+let secaoAtual = null;
+ligarEventos(() => secaoAtual);
 let pageTransition;
 function render() {
-  const page = location.hash.replace('#/','') || 'painel';
+  const [page, param = ''] = (location.hash.replace('#/','') || 'painel').split('/');
   state.page = pages.some(p=>p[0]===page) ? page : 'inicio';
+  state.param = /^\d{1,6}$/.test(param) ? param : '';
   document.body.dataset.page=state.page;
   const label = pages.find(p=>p[0]===state.page)[1];
   $('#breadcrumb').innerHTML = `Meu espaço <span>/</span> ${esc(label)}`;
@@ -149,7 +154,13 @@ function render() {
   if (mode.kind === 'carregando') { $('#content').innerHTML = '<p class="empty">Conectando ao Meu Assessor…</p>'; return; }
   if (mode.kind === 'login') { $('#content').innerHTML = loginView(); return; }
   if (mode.kind === 'indisponivel') { $('#content').innerHTML = heading('MEU ASSESSOR','Indisponível agora','Não consegui falar com o Meu Assessor. Nenhum dado de exemplo é mostrado no modo real.') + '<section class="card"><button class="button" data-action="retry">Tentar de novo</button></section>'; return; }
-  $('#content').innerHTML = ({inicio:ministryHome,painel:dashboard,igrejas:churchOverview,agenda,visitas:visits,projetos:projects,assessor:assistant,integracoes:integrations}[state.page])();
+  if (SECOES[state.page] && (isReal() || !['igrejas','projetos'].includes(state.page))) {
+    if (isReal()) secaoAtual = { pagina: state.page, param: state.param, client, igrejas: mode.igrejas, igreja: mode.igreja, estado: mode.estado, alvo: $('#content'),
+      definirIgreja: (v) => { mode.igreja = /^\d{1,6}$/.test(v) ? v : ''; secaoAtual.igreja = mode.igreja; }, aoSair: () => { mode.kind = 'login'; secaoAtual = null; render(); }, aviso: toast };
+    if (isReal()) { if (state.param) mode.igreja = state.param; secaoAtual.igreja = mode.igreja; mostrarSecao(secaoAtual); }
+    else $('#content').innerHTML = heading('MEU ASSESSOR', TITULOS[state.page], 'Esta seção mostra dados reais do Meu Assessor.') + '<p class="notice">Não há versão de demonstração desta seção. Ela aparece com o Meu Assessor conectado (endereço /pastor/).</p>';
+  } else { secaoAtual = null;
+  $('#content').innerHTML = ({inicio:ministryHome,painel:dashboard,igrejas:churchOverview,agenda,visitas:visits,projetos:projects,assessor:assistant,integracoes:integrations}[state.page])(); }
   $('#bottom-navigation').innerHTML = [['painel','Painel','home'],['agenda','Agenda','calendar'],['visitas','Visitas','people'],['inicio','Mais','menu']].map(([id,label,symbol])=>`<a href="#/${id}" ${(state.page===id||(id==='inicio'&&!['painel','agenda','visitas'].includes(state.page))) ? 'aria-current="page"' : ''}>${icon(symbol)}<span>${label}</span></a>`).join('');
   pageTransition?.cancel();
   if(lastRenderedPage!==state.page&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
@@ -219,7 +230,12 @@ function applyReal(vm) {
   state.pastorProfile = { district: { name: vm.districtName } };
 }
 async function boot() {
-  try { applyReal(await loadReal(client)); mode.kind = 'real'; mode.error = ''; }
+  try {
+    const [vm, igs] = await Promise.all([loadReal(client), client.igrejas().catch(() => [])]);
+    applyReal(vm); mode.igrejas = (Array.isArray(igs) ? igs : Array.isArray(igs?.igrejas) ? igs.igrejas : [])
+      .filter((i) => Number.isInteger(i?.id)).map((i) => ({ id: i.id, nome: String(i.nome || '') }));
+    mode.kind = 'real'; mode.error = '';
+  }
   catch (error) { mode.kind = error instanceof ApiError && error.code === 'sessao' ? 'login' : 'indisponivel'; }
   render();
 }
