@@ -44,11 +44,10 @@ body[data-modo=real][data-page=inicio] #content{padding:0!important;max-width:no
 .ini-contadores{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 16px 0}
 .ini-contadores a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:14px 6px 12px;border-radius:18px;background:#fff;box-shadow:0 8px 22px #0a1d3314;color:var(--arte-texto);text-decoration:none;font-size:13px;font-weight:600;text-align:center}
 .ini-contadores span{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;margin-bottom:6px}
-.ini-contadores span svg{width:21px;height:21px}
+.ini-contadores span svg{width:30px;height:30px;stroke-width:1.5}
 .ini-contadores b{font-size:24px;font-weight:700;line-height:1.1}
 .ini-contadores small{color:var(--arte-suave);font-weight:500;font-size:12px}
-.c-verde{background:linear-gradient(145deg,#4cc07c,#2f9b5c);color:#fff}.c-azul{background:linear-gradient(145deg,#5a9cf0,#2c6fc4);color:#fff}.c-laranja{background:linear-gradient(145deg,#f59b6b,#e2703a);color:#fff}
-.ini-contadores span{box-shadow:0 4px 10px #0a1d3322}
+.c-verde,.c-azul,.c-laranja{background:none;color:#b88a45}   /* arte: ícones só em contorno, dourados */
 /* blocos */
 .ini-bloco{margin:24px 16px 0}
 .ini h2{font-size:19px;font-weight:700;margin:0 0 10px;letter-spacing:-.01em}

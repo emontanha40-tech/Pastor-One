@@ -85,7 +85,7 @@ export async function inicio(ctx) {
     <div class="ini-contadores">
       <a href="#/visitas"><span class="c-verde">${icon('calendar')}</span><b>${esc(real.visitsMonth ?? '—')}</b>Visitas<small>este mês</small></a>
       <a href="#/visitas"><span class="c-azul">${icon('book')}</span><b>${esc(estudos?.em_andamento ?? '—')}</b>Estudos<small>bíblicos</small></a>
-      <a href="#/visitas"><span class="c-laranja">${icon('cuidado')}</span><b>${esc(estudos?.encerrados ? (estudos.encerrados.batismo ?? 0) : '—')}</b>Decisões<small>para batismo</small></a>
+      <a href="#/visitas"><span class="c-laranja">${icon('people')}</span><b>${esc(estudos?.encerrados ? (estudos.encerrados.batismo ?? 0) : '—')}</b>Decisões<small>para batismo</small></a>
     </div>
     <section class="ini-bloco ini-dia"><div class="ini-cab"><h2>Hoje</h2><a href="#/agenda">Ver agenda ›</a></div>
       ${eventosHoje.length ? `<ul class="ini-lista">${eventosHoje.slice(0, 5).map((e) => `<li class="${e === proximo ? 'agora' : ''}"><a href="#/agenda"><time>${esc(e.time)}</time><span><strong>${esc(e.title)}</strong><small>${esc(e.church || '')}</small></span>${icon('chevron')}</a></li>`).join('')}</ul>`
