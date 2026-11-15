@@ -104,9 +104,48 @@ for (const [nome, navegador, opcoes] of [['iPhone 16', () => wk, devices['iPhone
     assert.ok(t.includes('cenário só da igreja Igreja Sintética Norte') && t.includes('Proposta da IA'), 'planejador por igreja, marcado como proposta');
     await foto('planejador');
 
+    // Telas que faltavam (15/11/2026), com gráficos e números iguais à fonte sintética.
+    t = await abrir(page, 'escola', 'Presença por igreja');
+    assert.ok(t.includes('58%') && t.includes('62%') && t.includes('Sem número no Power BI: Igreja Sintética Sul'), 'ES por igreja e quem falta');
+    assert.ok(await page.locator('svg.gx').count() >= 1, 'gráfico de barras desenhado'); await foto('escola');
+    t = await abrir(page, 'aniversarios', 'Hoje');
+    assert.ok(t.includes('Pessoa Sintética') && t.includes('esperando você no WhatsApp'), 'aniversário de hoje com situação');
+    t = await abrir(page, 'boletins', 'Indicadores do distrito');
+    assert.ok(t.includes('68') && t.includes('47,3%') && t.includes('50%') && t.includes('Pequenos grupos'), 'boletim com meta'); await foto('boletins');
+    t = await abrir(page, 'automacoes', 'Motores do cérebro');
+    assert.ok(t.includes('Resumo da manhã') && t.includes('ChatGPT') && t.includes('não definido (desligado)') && t.includes('IA local'), 'motores e teto visíveis'); await foto('automacoes');
+    t = await abrir(page, 'atencao', 'O que pede cuidado agora');
+    assert.ok(t.includes('dizimistas 28% (meta 50%)') && t.includes('Nada fora da meta'), 'atenção cruzando indicadores por igreja'); await foto('atencao');
+    t = await abrir(page, 'visitas', 'Visitas por igreja'); await foto('visitas');
+    t = await abrir(page, 'agenda', 'Culto sintético'); await foto('agenda');
+    t = await abrir(page, 'indicadores', 'Evolução mês a mês');
+    assert.ok(await page.locator('polyline.gx-linha').count() === 1, 'gráfico de linha da evolução');
+
+    // Assessor flutuante: pergunta com contexto e comando que só roda depois do Confirmar.
+    await page.click('#fab-assessor');
+    await page.fill('#pa-texto', 'quem está sem visita?'); await page.click('#pa-form button[type=submit]');
+    await page.waitForSelector('text=Resposta sintética do assessor.');
+    await page.click('[data-pa-modo="comando"]');
+    await page.fill('#pa-texto', 'registrar visita à Ana hoje'); await page.click('#pa-form button[type=submit]');
+    await page.waitForSelector('[data-pa-sim]');
+    assert.ok((await page.innerText('#painel-assessor')).includes('Vou pedir ao Meu Assessor'), 'mostra o pedido antes');
+    await foto('assessor-flutuante');
+    await page.click('[data-pa-sim]');
+    await page.waitForSelector('text=Anotei a visita (sintética).');
+    assert.ok((await page.innerText('#painel-assessor')).includes('Feito pelo Meu Assessor'), 'feito só depois do Confirmar');
+    await page.click('#pa-fechar');
+
+    // Áudio passa pelo portão (corpo grande só nesta rota) e o texto volta para conferir.
+    const audio = await page.evaluate(async () => {
+      const b64 = (n) => btoa('A'.repeat(n));
+      const ir = (n) => fetch('/api/v1/transcrever', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ audio: b64(n), formato: 'webm' }) }).then((r) => r.status);
+      return [await ir(900000), await ir(4000000)];
+    });
+    assert.deepEqual(audio, [200, 413], 'áudio de ~1 MB passa; acima de 4,6 MB o portão recusa');
+
     // Menu "Mais": as seções abrem de verdade (nada de aviso "em breve").
     await abrir(page, 'inicio', 'Meu ministério');
-    for (const r of ['secretario', 'nomeacoes', 'comissao', 'indicadores', 'fidelidade', 'financas', 'itinerario', 'anp', 'planejador']) {
+    for (const r of ['secretario', 'nomeacoes', 'comissao', 'indicadores', 'fidelidade', 'financas', 'itinerario', 'anp', 'planejador', 'escola', 'boletins', 'atencao', 'automacoes', 'aniversarios']) {
       assert.equal(await page.locator(`a.ministry-item[href="#/${r}"]`).count(), 1, `menu leva a ${r}`);
     }
     await ctx.close();

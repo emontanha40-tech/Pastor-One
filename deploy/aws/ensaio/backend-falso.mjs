@@ -13,6 +13,16 @@ const dados = {
     cadastro: { membros: 200 }, c1s1_geral: { pontos: 68, monte: 'Monte Sintético' }, bim_geral: null,
     referencias: { acms: `${hoje}`, powerbi: [{ boletim: 'c1s1', periodo: '2026-10', atualizado: `${hoje}` }] } },
   // ---- seções ligadas (15/11/2026): tudo SINTÉTICO, só para o ensaio conferir telas, totais e origens ----
+  '/api/v1/escola-sabatina': { tipo: 'distrito_powerbi', periodo: '2026-10', distrito: { presenca: 58, participacao: 41 },
+    igrejas: [{ nome: 'Igreja Sintética Norte', presenca: 62, participacao: 45 }], com_lista: [] },
+  '/api/v1/aniversarios/hoje': { data: hoje, propostas: [{ nome: 'Pessoa Sintética', igreja: 'Igreja Sintética Norte', idade: 30, status: 'proposto' }], sem_celular: [], sem_whatsapp: [], pendentes: 1 },
+  '/api/v1/boletins/c1s1': { boletim: 'c1s1', periodo: '2026-10', geral: { pontos: 68, monte: 'Monte Sintético', variacao_mes: 3 },
+    indicadores: [{ codigo: 'dizimistas', nome: 'Dizimistas', valor: 47.3, meta: 50, pontos: 6 }], mais_pontos_a_ganhar: [{ nome: 'Pequenos grupos', pontos: 8 }],
+    igrejas: [{ nome: 'Igreja Sintética Norte', igreja_id: 1, pontos: 71, monte: 'Monte Sintético', variacao_mes: 2 }] },
+  '/api/v1/automacoes': { max_tentativas: 3, automacoes: [{ nome: 'Resumo da manhã', objetivo: 'agenda e alertas', frequencia: 'todo dia 6h', ativa: true, ultima: { status: 'sucesso', inicio: `${hoje}T06:00:00` }, falhas_hoje: 0 }] },
+  '/api/v1/custos': { hoje: { custo_usd: 0.05, chamadas: 3 }, mes: { custo_usd: 1.82, chamadas: 38, minutos_audio: 12 }, por_tipo: [{ operacao: 'cerebro', modelo: 'claude-opus-5-5', chamadas: 38, custo_usd: 1.82 }], registrando_desde: '2026-10-01' },
+  '/api/v1/ia/orcamento': { motores_configurados: ['openai', 'local'], motores_prontos: ['local'], modelo_openai: 'gpt-6.1-sol', modelo_local: 'qwen3:8b',
+    teto_geral_usd: 25, teto_openai_usd: 0, gasto_mes_usd: { total: 1.82, openai: 0, claude: 1.82, local: 0 }, chave_openai: true, chave_claude: true },
   '/api/v1/igrejas/1': { igreja: { id: 1, nome: 'Igreja Sintética Norte' }, cadastro: { membros: 120, novas_geracoes: 30, batizados_12m: 4,
       classes: { frequentes: 90, nao_frequentes: 20, a_resgatar: 10 } }, c1s1: { geral: { pontos: 71, monte: 'Monte Sintético', variacao_mes: 2 },
       mais_pontos_a_ganhar: [{ nome: 'Pequenos grupos', pontos: 8 }] }, bim: { geral: null },
@@ -55,7 +65,9 @@ const dados = {
   '/api/v1/status': { ok: true },
 };
 const vistos = [];
-let liberado = false;   // código 🔒 confirmado nesta execução
+let liberado = false;
+let comandoPendente = '';
+const comandosExecutados = [];   // o teste confere que nada roda antes do Confirmar   // código 🔒 confirmado nesta execução
 http.createServer((req, res) => {
   const url = new URL(req.url, 'http://x');
   // Registro para o teste conferir que o cabeçalho de identidade do portão NÃO chega ao backend.
@@ -88,8 +100,16 @@ http.createServer((req, res) => {
   const corpo = () => new Promise((ok) => { let b = ''; req.on('data', (c) => { b += c; }); req.on('end', () => { try { ok(JSON.parse(b || '{}')); } catch { ok({}); } }); });
   if (req.method === 'POST' && url.pathname === '/api/v1/confirmar') return corpo().then((d) => { if (d.codigo === '654321') { liberado = true; enviar(200, { ok: true }); } else enviar(401, { detail: 'código não confere' }); });
   if (req.method === 'POST' && url.pathname === '/api/v1/secretario') return corpo().then((d) => enviar(200, { resposta: `Resposta sintética do secretário: ${String(d.pergunta).slice(0, 40)}`, paginas: [99], trechos: [{ pagina: 99, capitulo: 'Cap. sintético', texto: 'Trecho sintético' }] }));
+  if (req.method === 'POST' && url.pathname === '/api/v1/transcrever') return corpo().then((d) => enviar(d.audio && d.audio.length > 100 ? 200 : 422, { texto: 'quantos membros tem a Igreja Sintética Norte' }));
+  if (req.method === 'POST' && url.pathname === '/api/v1/comando') return corpo().then((d) => { comandoPendente = String(d.texto || ''); enviar(200, { token: 'token-sintetico-123', texto: comandoPendente, aviso: 'Nada foi feito ainda.' }); });
+  if (req.method === 'POST' && url.pathname === '/api/v1/comando/confirmar') return corpo().then((d) => {
+    if (d.token !== 'token-sintetico-123' || !comandoPendente) return enviar(409, { detail: 'expirou' });
+    const feito = d.resposta === 'sim'; comandosExecutados.push(feito ? comandoPendente : `(cancelado) ${comandoPendente}`); comandoPendente = '';
+    enviar(200, { resposta: feito ? 'Anotei a visita (sintética).' : 'Beleza, não fiz nada.', feito, precisa_confirmar: false }); });
+  if (url.pathname === '/__comandos') return enviar(200, comandosExecutados);
   if (req.method === 'POST' && url.pathname === '/api/v1/planejador') return corpo().then((d) => enviar(200, { resposta: `Proposta sintética: ${String(d.pergunta).slice(0, 80)}`, disponivel: true }));
   if (url.pathname === '/api/v1/relatorios/nomeacoes/1.pdf') { res.writeHead(200, { 'Content-Type': 'application/pdf', 'Content-Disposition': 'attachment; filename="relacao-oficiais-sintetica.pdf"' }); return res.end('%PDF-1.4 sintetico'); }
+  if (url.pathname.startsWith('/api/v1/aniversarios/mes/')) return enviar(200, { aniversariantes: [{ nome: 'Pessoa Sintética', igreja: 'Igreja Sintética Norte', data: hoje, idade: 30 }] });
   if (dados[url.pathname]) return enviar(200, dados[url.pathname]);
   enviar(404, { detail: 'não encontrado' });
 }).listen(8000, '0.0.0.0', () => console.log('backend-falso pronto na porta 8000'));
