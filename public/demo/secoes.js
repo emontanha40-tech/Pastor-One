@@ -5,6 +5,7 @@
 // nada guardado no navegador; todo texto vindo dos dados passa por esc().
 import { icon } from '../design-system/icons.js';
 import { ApiError } from '../conexao/api.js';
+import { barras, linhas, empilhada } from './graficos.js';
 
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
@@ -111,6 +112,8 @@ async function igrejas(ctx) {
       ${kpi('7Mount C1S1', d.c1s1_geral ? `${esc(d.c1s1_geral.pontos)}<small> pts</small>` : SEM, d.c1s1_geral?.monte || 'distrito')}
       ${kpi('Integrados', d.bim_geral?.pontos != null ? `${esc(d.bim_geral.pontos)}<small> pts</small>` : SEM, d.bim_geral?.monte || 'distrito')}
       ${kpi('Visitas no mês', v ? esc(v.total) : SEM, 'registradas no WhatsApp')}</div>`
+    + `<div class="sx-grade">${cartao(`Dizimistas por igreja ${origem('oficial')}`, barras(lista(d.igrejas).map((i) => ({ rotulo: i.nome, valor: i.dizimistas })), { meta: 50, titulo: 'Dizimistas por igreja' }))}
+      ${cartao(`Presença na Escola Sabatina ${origem('oficial')}`, barras(lista(d.igrejas).map((i) => ({ rotulo: i.nome, valor: i.presenca_es })), { meta: 50, titulo: 'Presença na Escola Sabatina' }))}</div>`
     + cartao('Por igreja', tabela(['Igreja', '#Membros', '#Frequentes', '#C1S1', '#Dizimistas', '#Comunhão', '#Presença ES', '#Dízimo regular', '#Visitas no mês', '#Comissão intencional'], linhas)
       + `<p class="po-source">${origem('acms')} membros e frequentes · ${origem('oficial')} C1S1, dizimistas, comunhão e presença ES · ${origem('local')} visitas. Toque numa igreja para a ficha completa. Cores: verde 50%+, âmbar 30–49%, vermelho abaixo de 30%.</p>`)
     + referencias(d.referencias);
@@ -266,13 +269,13 @@ async function indicadores(ctx) {
   const p = ctx.igreja ? { igreja_id: ctx.igreja } : {};
   const [d, h, lei] = await Promise.all([ctx.client.ler(`/indicadores/${codigo}`, p), ctx.client.ler(`/indicadores/${codigo}/historico`, p).catch(() => null), ctx.client.ler('/leituras').catch(() => null)]);
   const fontes = lista(d.fontes).map((f) => cartao(`${esc(ROTULO[f.boletim] || f.boletim)} · ${esc(d.nome)}: ${esc(pct(f.valor))} ${origem('oficial')}`,
-    tabela(['Igreja', '#Valor'], lista(f.por_igreja).map((x) => `<tr><td>${esc(x.igreja)}</td><td class="po-number ${classe(x.valor)}"><span class="sx-barra" style="--v:${Math.max(0, Math.min(100, Number(x.valor) || 0))}%"></span>${esc(pct(x.valor))}</td></tr>`), 'Sem valores por igreja neste boletim.'))).join('');
-  const serie = lista(h?.series).map((s) => tabela(['Mês', `#${ROTULO[s.boletim] || s.boletim}`], lista(s.pontos).map((pt) => `<tr><td>${esc(mesCurto(pt.periodo))}</td><td class="po-number">${esc(pct(pt.valor))}</td></tr>`))).join('');
+    barras(lista(f.por_igreja).map((x) => ({ rotulo: x.igreja, valor: x.valor })), { meta: 50, titulo: d.nome }) + tabela(['Igreja', '#Valor'], lista(f.por_igreja).map((x) => `<tr><td>${esc(x.igreja)}</td><td class="po-number ${classe(x.valor)}"><span class="sx-barra" style="--v:${Math.max(0, Math.min(100, Number(x.valor) || 0))}%"></span>${esc(pct(x.valor))}</td></tr>`), 'Sem valores por igreja neste boletim.'))).join('');
+  const serie = lista(h?.series).length ? linhas(lista(h.series).map((s) => ({ nome: ROTULO[s.boletim] || s.boletim, pontos: lista(s.pontos).map((pt) => ({ x: String(pt.periodo).slice(0, 7), y: pt.valor })) })), { titulo: `Evolução de ${d.nome}` }) : '';
   const leit = lei ? lista(lei.boletins).map((l) => `<li><strong>${esc(l.nome || l.codigo)}</strong> (${esc(mesCurto(lei.periodo))}): ${l.ja_lido ? 'já lido' : `<span class="sx-medio">ainda não lido</span> · esperado no dia ${esc(l.dia_esperado)}`}</li>`).join('') : '';
   return titulo('INDICADORES OFICIAIS', 'Indicadores', 'C1S1 (7Mount) e Integrados na Missão, como saem no Power BI, por igreja.', seletor(ctx))
     + `<div class="filter-row sx-controles"><label>Indicador<select data-sx-estado="indicador">${todos.map((i) => `<option value="${esc(i.codigo)}" ${i.codigo === codigo ? 'selected' : ''}>${esc(i.nome)}</option>`).join('')}</select></label></div>`
     + (fontes || '<p class="empty">Sem dados deste indicador.</p>')
-    + (serie ? cartao('Evolução mês a mês', `<div class="sx-grade">${serie}</div>`) : '')
+    + (serie ? cartao('Evolução mês a mês', serie) : '')
     + (leit ? cartao('Leituras do Power BI', `<ul class="sx-lista">${leit}</ul>`) : '')
     + `<p class="po-source">ACMS e Integrados entram pelo Power BI lido pelo Meu Assessor. Campos sem leitura aparecem como "—".</p>`
     + referencias(d.referencias)
@@ -283,7 +286,8 @@ async function fidelidade(ctx) {
   const tipo = ctx.estado.tipo_fid || 'dizimo';
   const d = await ctx.client.ler('/fidelidade', { tipo, ...(ctx.igreja ? { igreja_id: ctx.igreja } : {}) });
   const tot = d.distrito || lista(d.igrejas)[0];
-  const linha = (rot, x) => `<tr><td>${esc(rot)}</td><td class="po-number">${esc(x.total)}</td><td class="po-number">${esc(pctInt(x.regulares, x.total))}</td><td class="po-number">${esc(x.recorrentes)}</td><td class="po-number">${esc(x.sazonais)}</td><td class="po-number">${esc(x.pontuais)}</td><td class="po-number">${esc(x.nenhum)}</td></tr>`;
+  const pilha = (x) => empilhada([{ valor: x.recorrentes, nome: 'recorrentes', classe: 'gx-bom' }, { valor: x.sazonais, nome: 'sazonais', classe: 'gx-medio' }, { valor: x.pontuais, nome: 'pontuais', classe: 'gx-baixo' }, { valor: x.nenhum, nome: 'sem registro', classe: 'gx-sem' }]);
+  const linha = (rot, x) => `<tr><td>${esc(rot)}<br>${pilha(x)}</td><td class="po-number">${esc(x.total)}</td><td class="po-number">${esc(pctInt(x.regulares, x.total))}</td><td class="po-number">${esc(x.recorrentes)}</td><td class="po-number">${esc(x.sazonais)}</td><td class="po-number">${esc(x.pontuais)}</td><td class="po-number">${esc(x.nenhum)}</td></tr>`;
   const cab = ['', '#Pessoas', '#Regulares', '#Recorrentes', '#Sazonais', '#Pontuais', '#Sem registro'];
   return titulo('ÁREA RESTRITA 🔒', `Fidelidade · ${tipo === 'dizimo' ? 'dízimo' : 'oferta'}`, 'Só regularidade (meses com lançamento em 12), nunca valores. Ausência de registro não significa ausência de contribuição.', seletor(ctx))
     + `<div class="filter-row sx-controles"><label>Tipo<select data-sx-estado="tipo_fid"><option value="dizimo" ${tipo === 'dizimo' ? 'selected' : ''}>Dízimo</option><option value="oferta" ${tipo === 'oferta' ? 'selected' : ''}>Oferta</option></select></label></div>`
@@ -440,3 +444,140 @@ function ditar(botao, area) {
   r.onerror = r.onend;
   try { r.start(); } catch { r.onend(); }
 }
+
+
+// ================================ telas que faltavam (15/11/2026) ================================
+async function escola(ctx) {
+  const d = await ctx.client.ler('/escola-sabatina', ctx.igreja ? { igreja_id: ctx.igreja } : {});
+  const cab = titulo('ESCOLA SABATINA', 'Escola Sabatina', 'Presença, lição e discipulado, por igreja.', seletor(ctx));
+  if (d.tipo === 'distrito_powerbi') {
+    const falta = ctx.igrejas.map((i) => i.nome).filter((n) => !lista(d.igrejas).some((x) => x.nome === n));
+    return cab + `<div class="stats">${kpi('Presença (distrito)', esc(pct(d.distrito?.presenca)), `Integrados ${mesCurto(d.periodo)}`)}${kpi('Participação (distrito)', esc(pct(d.distrito?.participacao)), 'Power BI')}</div>`
+      + cartao(`Presença por igreja ${origem('oficial')}`, barras(lista(d.igrejas).map((i) => ({ rotulo: i.nome, valor: i.presenca })), { meta: 50, titulo: 'Presença na ES' })
+        + tabela(['Igreja', '#Presença', '#Participação'], lista(d.igrejas).map((i) => `<tr><td>${esc(i.nome)}</td><td class="po-number ${classe(i.presenca)}">${esc(pct(i.presenca))}</td><td class="po-number">${esc(pct(i.participacao))}</td></tr>`)))
+      + (falta.length ? `<p class="notice">Sem número no Power BI: ${esc(falta.join(', '))}.</p>` : '')
+      + (lista(d.com_lista).length ? `<p class="po-source">Lista nominal do Minha ES disponível para: ${esc(d.com_lista.join(', '))} (escolha a igreja acima).</p>` : '');
+  }
+  if (d.tipo === 'minhaes') {
+    const f = d.faixas || {};
+    return cab + `<div class="stats">${kpi('Matriculados', esc(d.matriculados), `${d.batizados} batizados · ${d.interessados} interessados`)}${kpi('Vieram ao menos 1 vez', esc(d.vieram), pctInt(d.vieram, d.matriculados))}${kpi('Com lição', esc(d.com_licao), pctInt(d.com_licao, d.matriculados))}${kpi('Discipulando', esc(d.discipulando), `${d.estudo_biblico} dando estudo bíblico`)}</div>`
+      + cartao(`Frequência no trimestre ${origem('minhaes')}`, barras(['100', '75', '50', '25', '0'].map((k) => ({ rotulo: `${k}% dos sábados`, valor: f[k] ?? null, texto: String(f[k] ?? '—') })), { max: Math.max(1, ...Object.values(f).map(Number)), unidade: (v) => String(v), titulo: 'Faixas de presença' }))
+      + `<p class="po-source">${origem('minhaes')} ${esc(mesCurto(d.periodo))} · ${esc(lista(d.igrejas).join(', '))}${d.sem_ligacao ? ` · ${esc(d.sem_ligacao)} sem ligação com o cadastro` : ''}</p>`;
+  }
+  if (d.tipo === 'igreja_powerbi') return cab + `<div class="stats">${kpi('Presença', esc(pct(d.presenca)), `Integrados ${mesCurto(d.periodo)}`)}${kpi('Participação', esc(pct(d.participacao)), 'Power BI')}</div><p class="notice">Sem a lista do Minha ES desta igreja: mande a planilha no WhatsApp para ver por pessoa.</p>`;
+  return cab + `<p class="notice">Sem dados da Escola Sabatina para ${esc(d.onde || 'esta escolha')}.</p>`;
+}
+
+const PERIODOS = { semana: 'Próximos 7 dias', mes: 'Este mês', proximo: 'Próximo mês' };
+const CATEGORIAS = { '': 'Todas', anp: 'ANP', itinerario: 'Itinerário pastoral', reunioes: 'Reuniões e comissões', visitas: 'Visitas', estudos: 'Estudos bíblicos', pessoal: 'Pessoal e família', distritais: 'Compromissos distritais', rotina: 'Rotina semanal' };
+const isoData = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+async function agenda(ctx) {
+  const per = ctx.estado.ag_periodo || 'semana', cat = ctx.estado.ag_categoria || '';
+  const h = new Date(); let ini = h, fim = new Date(h.getTime() + 6 * 864e5);
+  if (per === 'mes') { ini = new Date(h.getFullYear(), h.getMonth(), 1); fim = new Date(h.getFullYear(), h.getMonth() + 1, 0); }
+  if (per === 'proximo') { ini = new Date(h.getFullYear(), h.getMonth() + 1, 1); fim = new Date(h.getFullYear(), h.getMonth() + 2, 0); }
+  const op = (o, a, k) => `<label>${k}<select data-sx-estado="${k === 'Período' ? 'ag_periodo' : 'ag_categoria'}">${Object.entries(o).map(([v, r]) => `<option value="${esc(v)}" ${v === a ? 'selected' : ''}>${esc(r)}</option>`).join('')}</select></label>`;
+  const cab = titulo('ORGANIZE SUA PRESENÇA', 'Minha agenda', 'Google Agenda, com as pausas do itinerário. Para marcar, use o Assessor (com confirmação) ou o WhatsApp.')
+    + `<div class="filter-row sx-controles">${op(PERIODOS, per, 'Período')}${op(CATEGORIAS, cat, 'Categoria')}</div>`;
+  let d;
+  try { d = await ctx.client.ler('/agenda', { inicio: isoData(ini), fim: isoData(fim), categoria: cat }); } catch (e) { if (e?.code === 'sessao') throw e; return cab + '<p class="notice">Agenda indisponível agora (Google Agenda não conectado ao Meu Assessor).</p>'; }
+  const vezes = {}; lista(d.agenda?.dias).forEach((dia) => lista(dia.eventos).forEach((e) => { vezes[e.titulo] = (vezes[e.titulo] || 0) + 1; }));
+  const rotina = (e) => cat !== 'rotina' && vezes[e.titulo] >= 3;
+  const dias = lista(d.agenda?.dias).map((dia) => {
+    const evs = lista(dia.eventos).filter((e) => !rotina(e));
+    if (!evs.length && !dia.pausa && per !== 'semana') return '';
+    const nome = new Date(`${dia.data}T12:00:00`).toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: '2-digit' });
+    return `<div class="sx-dia"><h3>${esc(nome)}</h3>${dia.pausa ? `<p class="notice">Rotina pausada: ${esc(dia.pausa)}</p>` : ''}${evs.length ? `<ul class="sx-eventos">${evs.map((e) => `<li><time>${e.dia_inteiro ? 'dia todo' : `${esc(String(e.inicio).slice(11, 16))}${e.fim ? `–${esc(String(e.fim).slice(11, 16))}` : ''}`}</time><span><strong>${esc(e.titulo)}</strong><small>${esc(e.calendario || '')}</small></span></li>`).join('')}</ul>` : '<p class="empty">Nada marcado.</p>'}</div>`;
+  }).join('');
+  const ocultos = Object.keys(vezes).filter((t) => cat !== 'rotina' && vezes[t] >= 3);
+  const conflitos = lista(d.agenda?.conflitos);
+  return cab + (conflitos.length ? cartao('⚠️ Conflitos', `<ul class="sx-lista">${conflitos.map((c) => `<li>${esc(String(c.inicio).slice(11, 16))}–${esc(String(c.fim).slice(11, 16))}: ${esc(c.a)} × ${esc(c.b)}</li>`).join('')}</ul><p class="po-source">Nada é mudado sem você pedir.</p>`) : '')
+    + cartao('', dias || '<p class="empty">Nada marcado nesse período.</p>') + (ocultos.length ? `<p class="po-source">Ocultos ${ocultos.length} compromissos de rotina (repetem 3+ vezes): ${esc(ocultos.slice(0, 6).join(', '))}.</p>` : '')
+    + `<p class="po-source">${origem('agenda')}</p>`;
+}
+
+const ICONE_VISITA = { visita: '🏠', enfermo: '🙏', aconselhamento: '🤝', outro: '🗒️' };
+async function visitas(ctx) {
+  const p = ctx.igreja ? { igreja_id: ctx.igreja } : {};
+  const [v, sv, est] = await Promise.all([ctx.client.visitas(), ctx.client.ler('/sem-visita', p), ctx.client.ler('/estudos').catch(() => null)]);
+  const por = lista(v.por_igreja);
+  const lst = lista(v.visitas).filter((x) => !ctx.igreja || !x.igreja || x.igreja === nomeIgreja(ctx, ctx.igreja));
+  return titulo('CUIDAR É ESTAR PERTO', 'Visitas e acompanhamento', 'O que você registrou no WhatsApp ou pelo Assessor, por igreja.', seletor(ctx))
+    + `<div class="stats">${kpi('Visitas no mês', esc(v.total ?? '—'), v.inicio && v.fim ? `${dataBR(v.inicio)} a ${dataBR(v.fim)}` : 'registradas no WhatsApp')}${kpi('Estudos em andamento', est ? esc(est.em_andamento) : SEM, est?.total ? `${est.encerrados?.concluido ?? 0} concluídos · ${est.encerrados?.batismo ?? 0} para batismo` : '')}${kpi('Sem visita registrada', esc(lista(sv.pessoas).filter((x) => !x.ultima).length), 'na lista abaixo')}</div>`
+    + `<div class="sx-grade">${cartao(`Visitas por igreja ${origem('local')}`, por.length ? barras(por.map((x) => ({ rotulo: x.igreja, valor: x.total, texto: String(x.total) })), { max: Math.max(1, ...por.map((x) => x.total)), unidade: String, titulo: 'Visitas por igreja' }) : '<p class="empty">Nenhuma visita no mês.</p>')}
+      ${cartao('Visitas do mês', tabela(['Dia', 'Pessoa', 'Resumo'], lst.slice().reverse().map((x) => `<tr><td>${esc(diaMes(x.data))}</td><td>${ICONE_VISITA[x.tipo] || '🏠'} ${esc(x.pessoa)}</td><td><small>${esc(x.resumo || '')}${x.tem_detalhes ? ' 🔒' : ''}</small></td></tr>`), 'Nenhuma visita registrada nesse período.'))}</div>`
+    + cartao(`Há mais tempo sem visita ${origem('local')}`, tabela(['Nome', ...(sv.por_igreja ? ['Igreja'] : []), 'Última', 'Situação'], lista(sv.pessoas).slice(0, 30).map((x) => `<tr><td>${esc(x.nome)}</td>${sv.por_igreja ? `<td>${esc(x.igreja)}</td>` : ''}<td>${x.ultima ? `${esc(dataBR(x.ultima))} <small>(${esc(x.dias)} dias)</small>` : '<span class="sx-medio">sem visita</span>'}</td><td><small>${esc(x.situacao || '')}</small></td></tr>`))
+      + (sv.ha_visitas === false ? '<p class="po-source">A contagem começa quando você registrar as visitas.</p>' : ''))
+    + cartao(`Estudos bíblicos ${origem('local')}`, tabela(['Interessado', 'Série', '#Lição'], lista(est?.abertos).map((e) => `<tr><td>${esc(e.interessado)}</td><td>${esc(e.serie)}</td><td class="po-number">${esc(e.licao)}${e.total_licoes ? `/${esc(e.total_licoes)}` : ''}</td></tr>`), 'Nenhum estudo em andamento.'))
+    + `<p class="notice">Para registrar uma visita: toque em <strong>✦ Assessor</strong> › "Pedir para fazer" (com confirmação) ou conte pelo WhatsApp.</p>`;
+}
+
+const SITUACAO_ANIV = { proposto: 'esperando você no WhatsApp', enviado: '✅ enviada', pulado: '⏭️ pulada', erro: '⚠️ não foi', escolher: 'escolher o contato no WhatsApp' };
+async function aniversariosCompleto(ctx) {
+  const hoje = await ctx.client.ler('/aniversarios/hoje').catch(() => null);
+  const base = await aniversarios(ctx);
+  if (!hoje) return base;
+  const linhasHoje = [...lista(hoje.propostas).map((x) => [x, SITUACAO_ANIV[x.status] || x.status]), ...lista(hoje.sem_celular).map((x) => [x, 'sem celular: ligue']), ...lista(hoje.sem_whatsapp).map((x) => [x, 'sem WhatsApp: ligue'])]
+    .filter(([x]) => !ctx.igreja || x.igreja === nomeIgreja(ctx, ctx.igreja))
+    .map(([x, st]) => `<tr><td><strong>${esc(x.nome)}</strong></td><td>${esc(x.igreja)}</td><td class="po-number">${esc(x.idade ?? '')}</td><td><small>${esc(st)}</small></td></tr>`);
+  const cartaoHoje = cartao(`🎂 Hoje (${esc(dataBR(hoje.data))})`, tabela(['Nome', 'Igreja', '#Idade', 'Felicitação'], linhasHoje, 'Ninguém faz aniversário hoje.') + '<p class="po-source">As felicitações saem pelo WhatsApp, só com o seu comando ("enviar 1 2"). O app não envia.</p>');
+  return base.replace('<div class="sx-grade">', `${cartaoHoje}<div class="sx-grade">`);
+}
+
+async function boletins(ctx) {
+  const b = ctx.estado.boletim || 'c1s1';
+  let d;
+  try { d = await ctx.client.ler(`/boletins/${b}`); } catch (e) { if (e?.code === 'sessao') throw e; d = null; }
+  const cab = titulo('POWER BI', `Boletim ${ROTULO[b]}`, 'O resumo oficial do mês, com os pontos de cada igreja.', `<label class="panel-selector sx-seletor">Boletim<select data-sx-estado="boletim"><option value="c1s1" ${b === 'c1s1' ? 'selected' : ''}>C1S1 (7Mount)</option><option value="bim" ${b === 'bim' ? 'selected' : ''}>Integrados</option></select></label>`);
+  if (!d) return cab + '<p class="notice">Sem leitura gravada deste boletim. Mande o print do Power BI no WhatsApp.</p>';
+  const g = d.geral || {};
+  return cab + `<div class="stats">${kpi('Distrito', g.pontos != null ? `${esc(g.pontos)}<small> pts</small>` : g.nivel != null ? `nível ${esc(g.nivel)}` : SEM, `${g.monte || ''}${g.variacao_mes != null ? ` (${g.variacao_mes > 0 ? '+' : ''}${g.variacao_mes} no mês)` : ''}`)}${kpi('Período', esc(mesCurto(d.periodo)), 'leitura do Power BI')}</div>`
+    + cartao(`Igrejas ${origem('oficial')}`, tabela(['Igreja', '#Pontos', 'Monte', '#No mês'], lista(d.igrejas).map((i) => `<tr><td>${i.igreja_id ? `<a href="#/igreja/${Number(i.igreja_id)}">${esc(i.nome)}</a>` : esc(i.nome)}</td><td class="po-number">${esc(i.pontos ?? i.nivel ?? '—')}</td><td>${esc(i.monte || '')}</td><td class="po-number">${i.variacao_mes == null ? '—' : esc(`${i.variacao_mes > 0 ? '+' : ''}${i.variacao_mes}`)}</td></tr>`)))
+    + cartao('Indicadores do distrito', tabela(['Indicador', '#Valor', '#Meta', '#Pontos'], lista(d.indicadores).map((i) => `<tr><td>${esc(i.nome)}</td><td class="po-number ${classe(i.valor)}">${esc(pct(i.valor))}</td><td class="po-number">${i.meta == null ? '—' : esc(pct(i.meta))}</td><td class="po-number">${esc(i.pontos ?? '')}${i.pontos_pela_formula ? ' <small>(fórmula)</small>' : ''}</td></tr>`)))
+    + (lista(d.mais_pontos_a_ganhar).length ? cartao('🎯 Onde há mais pontos a ganhar', `<ul class="sx-lista">${d.mais_pontos_a_ganhar.map((x) => `<li>${esc(x.nome)}: ${esc(x.pontos)} pts${x.pela_formula ? ' <small>(calculado pela fórmula)</small>' : ''}</li>`).join('')}</ul>`) : '');
+}
+
+const STATUS_EXEC = { sucesso: '✅ deu certo', falha: '❌ falhou', em_andamento: '⏳ em andamento', pulado: '⏭️ pulou' };
+async function automacoes(ctx) {
+  const [au, cu, ia] = await Promise.all([ctx.client.ler('/automacoes'), ctx.client.ler('/custos').catch(() => null), ctx.client.ler('/ia/orcamento').catch(() => null)]);
+  const usd = (v) => `US$ ${Number(v || 0).toFixed(2).replace('.', ',')}`;
+  const NOMES = { openai: 'ChatGPT', local: 'IA local (Mac)', claude: 'Claude' };
+  return titulo('SISTEMA', 'Automações e IA', 'O que roda sozinho, quanto a IA custou e quais motores estão ligados. Só consulta.')
+    + cartao('O que roda sozinho', tabela(['Automação', 'Situação', 'Última execução', '#Falhas hoje'], lista(au.automacoes).map((a) => `<tr><td><strong>${esc(a.nome)}</strong><br><small>${esc(a.objetivo || '')} · ${esc(a.frequencia || '')}</small></td><td>${a.ativa ? '▶️ ativa' : `⏸️ pausada${a.motivo_pausa ? ` (${esc(a.motivo_pausa)})` : ''}`}</td><td>${a.ultima ? `${esc(STATUS_EXEC[a.ultima.status] || a.ultima.status)}<br><small>${esc(dataBR(a.ultima.inicio))} ${esc(String(a.ultima.inicio || '').slice(11, 16))}</small>` : '—'}</td><td class="po-number">${esc(a.falhas_hoje || '')}</td></tr>`))
+      + `<p class="po-source">Pausar, retomar ou reexecutar: pelo WhatsApp ("pausar automação resumo").</p>`)
+    + `<div class="sx-grade">`
+    + (ia ? cartao('Motores do cérebro', `<ul class="sx-lista">${lista(ia.motores_configurados).map((m) => `<li><strong>${esc(NOMES[m] || m)}</strong> — ${lista(ia.motores_prontos).includes(m) ? '<span class="sx-bom">pronto</span>' : '<span class="sx-medio">desligado agora</span>'}${m === 'openai' ? ` · ${esc(ia.modelo_openai)} · teto ${ia.teto_openai_usd > 0 ? usd(ia.teto_openai_usd) : 'não definido (desligado)'}` : m === 'local' ? ` · ${esc(ia.modelo_local)} · custo zero` : ''}</li>`).join('')}</ul>
+        <p class="po-source">Teto geral do mês: ${ia.teto_geral_usd ? usd(ia.teto_geral_usd) : 'sem teto'} · Gasto: ChatGPT ${usd(ia.gasto_mes_usd?.openai)} · Claude ${usd(ia.gasto_mes_usd?.claude)} · local ${usd(0)}.</p>`) : '')
+    + (cu ? cartao('Custo da IA', `<div class="stats">${kpi('Hoje', esc(usd(cu.hoje?.custo_usd)), `${cu.hoje?.chamadas ?? 0} chamadas`)}${kpi('No mês', esc(usd(cu.mes?.custo_usd)), `${cu.mes?.chamadas ?? 0} chamadas · ${cu.mes?.minutos_audio ?? 0} min de áudio`)}</div>`
+      + tabela(['Uso', 'Modelo', '#Chamadas', '#Custo'], lista(cu.por_tipo).map((t) => `<tr><td>${esc(t.operacao)}</td><td><small>${esc(t.modelo)}</small></td><td class="po-number">${esc(t.chamadas)}</td><td class="po-number">${esc(usd(t.custo_usd))}</td></tr>`))
+      + `<p class="po-source">Registro do próprio Meu Assessor (preços de referência)${cu.registrando_desde ? `, desde ${esc(dataBR(cu.registrando_desde))}` : ''}. A fatura oficial fica no painel da OpenAI/Anthropic.</p>`) : '')
+    + `</div>`;
+}
+
+// Painel de atenção: o que pede cuidado AGORA, cruzando alertas, indicadores abaixo da meta, sem visita e pautas.
+async function atencao(ctx) {
+  const [d, al, sv, ap] = await Promise.all([ctx.client.distrito(), ctx.client.ler('/alertas').catch(() => null), ctx.client.ler('/sem-visita').catch(() => null), ctx.client.ler('/aniversarios/hoje').catch(() => null)]);
+  const igs = lista(d.igrejas);
+  const pontos = igs.map((i) => {
+    const motivos = [];
+    if (i.dizimistas != null && i.dizimistas < 50) motivos.push(`dizimistas ${pct(i.dizimistas)} (meta 50%)`);
+    if (i.presenca_es != null && i.presenca_es < 50) motivos.push(`presença ES ${pct(i.presenca_es)}`);
+    if (i.membros && i.frequentes != null && i.frequentes / i.membros < 0.5) motivos.push(`só ${pctInt(i.frequentes, i.membros)} frequentes`);
+    if (i.ci_total && i.ci_com_dados / i.ci_total < 0.5) motivos.push(`comissão intencional ${i.ci_com_dados}/${i.ci_total}`);
+    const alertasIg = lista(al?.alertas).filter((a) => a.igreja === i.nome).length;
+    if (alertasIg) motivos.push(`${alertasIg} alerta(s)`);
+    return { i, motivos };
+  }).sort((a, b) => b.motivos.length - a.motivos.length);
+  const semDado = igs.filter((i) => i.dizimistas == null && i.presenca_es == null).map((i) => i.nome);
+  const doDistrito = lista(al?.alertas).filter((a) => !a.igreja);
+  const hojeN = ap ? lista(ap.propostas).length + lista(ap.sem_celular).length + lista(ap.sem_whatsapp).length : null;
+  return titulo('PAINEL DE ATENÇÃO', 'O que pede cuidado agora', 'Cruza alertas, indicadores abaixo da meta, membros sem visita e as pautas da comissão. Cada item diz de onde veio.')
+    + `<div class="stats">${kpi('Igrejas com pontos de atenção', esc(pontos.filter((p) => p.motivos.length).length), `de ${igs.length}`)}${kpi('Alertas ativos', al ? esc(lista(al.alertas).length) : SEM, 'calculados agora')}${kpi('Sem visita registrada', sv ? esc(lista(sv.pessoas).filter((x) => !x.ultima).length) : SEM, 'membros')}${kpi('Aniversários hoje', hojeN == null ? SEM : esc(hojeN), 'felicitações pelo WhatsApp')}</div>`
+    + `<div class="sx-atencao">${pontos.map(({ i, motivos }) => `<a class="po-card sx-card sx-atencao-item ${motivos.length >= 3 ? 'sx-alta' : motivos.length ? 'sx-media' : 'sx-ok'}" href="#/igreja/${Number(i.id)}"><h3>${esc(i.nome)}</h3>${motivos.length ? `<ul class="sx-lista">${motivos.map((m) => `<li>${esc(m)}</li>`).join('')}</ul>` : '<p class="sx-bom">Nada fora da meta.</p>'}<span class="po-source">Abrir a ficha →</span></a>`).join('')}</div>`
+    + (doDistrito.length ? cartao('Alertas do distrito', `<ul class="sx-lista">${doDistrito.map((a) => `<li>${esc(String(a.texto || '').replace(/\*/g, ''))}</li>`).join('')}</ul>`) : '')
+    + (semDado.length ? `<p class="notice">Sem indicadores do Power BI para: ${esc(semDado.join(', '))}. Essas igrejas podem precisar de atenção que o sistema ainda não enxerga.</p>` : '')
+    + `<p class="po-source">${origem('oficial')} indicadores · ${origem('acms')} frequência · ${origem('local')} visitas. Metas: 50% (padrão do painel).</p>`;
+}
+
+Object.assign(SECOES, { escola, agenda, visitas, aniversarios: aniversariosCompleto, boletins, automacoes, atencao });
+Object.assign(TITULOS, { escola: 'Escola Sabatina', agenda: 'Minha agenda', visitas: 'Visitas e acompanhamento', boletins: 'Boletins do Power BI', automacoes: 'Automações e IA', atencao: 'Painel de atenção' });

@@ -7,6 +7,8 @@ export const packageFiles = Object.freeze([
   'public/demo/real-data.js',
   'public/demo/secoes.js',
   'public/demo/secoes.css',
+  'public/demo/graficos.js',
+  'public/demo/assistente.js',
   'public/pastor/index.html',
   'public/demo/styles.css',
   'public/demo/painel.css',

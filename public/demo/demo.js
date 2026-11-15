@@ -6,6 +6,8 @@ import { createAssessorClient, ApiError } from '../conexao/api.js';
 import { loadReal, missingNote, dayLabel } from './real-data.js';
 import { demoPastorProfile, districtHeading } from './pastor-profile.js';
 import { SECOES, TITULOS, mostrarSecao, ligarEventos } from './secoes.js';
+import { montarAssistente, mostrarAssistente } from './assistente.js';
+const COM_DEMO = ['igrejas','projetos','agenda','visitas'];   // telas que têm versão de demonstração
 const esc = (value) => String(value).replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $ = (selector) => document.querySelector(selector);
 let exampleDate = '2026-11-05';
@@ -35,7 +37,7 @@ const client = createAssessorClient();
 const mode = { kind: MODO === 'real' ? 'carregando' : 'demo', real: null, error: '', user: '', igrejas: [], igreja: '', estado: {} };
 const isReal = () => mode.kind === 'real';
 const READ_ONLY = 'Somente leitura no app. Registre pelo WhatsApp do Meu Assessor.';
-const pages = [['inicio','Meu ministério','home'],['painel','Painel','home'],['igrejas','Igrejas e membros','people'],['agenda','Minha agenda','calendar'],['visitas','Visitas e cuidado','people'],['projetos','Projetos','project'],['assessor','Meu Assessor','assistant'],['integracoes','Conexões e segurança','settings'],...Object.entries(TITULOS).filter(([id])=>!['igrejas','projetos'].includes(id)).map(([id,t])=>[id,t,'project'])];
+const pages = [['inicio','Meu ministério','home'],['painel','Painel','home'],['igrejas','Igrejas e membros','people'],['agenda','Minha agenda','calendar'],['visitas','Visitas e cuidado','people'],['projetos','Projetos','project'],['assessor','Meu Assessor','assistant'],['integracoes','Conexões e segurança','settings'],...Object.entries(TITULOS).filter(([id])=>!COM_DEMO.includes(id)).map(([id,t])=>[id,t,'project'])];
 let toastTimer;
 function toast(text) { $('#toast').textContent = text; $('#toast').hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => { $('#toast').hidden = true; }, 4500); }
 const heading = (eyebrow, title, subtitle, action = '') => `<div class="page-heading"><div><p class="eyebrow">${esc(eyebrow)}</p><h1>${esc(title)}</h1><p>${esc(subtitle)}</p></div><div class="heading-actions">${action}</div></div>`;
@@ -51,10 +53,12 @@ function projectList(actions = false) {
 const ministryGroups = [
   { title: 'Dia a dia', entries: [
     ['Painel','home','painel','Visão do seu ministério'],
+    ['Painel de atenção','shield','atencao','O que pede cuidado agora'],
     ['Igrejas','home','igrejas','Comunidades e indicadores'],
     ['Membros','people','membros','Cadastro e acompanhamento'],
     ['Aniversários','calendar','aniversarios','Datas para lembrar'],
     ['Visitas','people','visitas','Presença e cuidado'],
+    ['Escola Sabatina','people','escola','Presença, lição e discipulado'],
     ['Agenda','calendar','agenda','Seu dia, organizado'],
   ] },
   { title: 'Planejamento', entries: [
@@ -71,7 +75,8 @@ const ministryGroups = [
   ] },
   { title: 'Indicadores e sistema', entries: [
     ['Indicadores','project','indicadores','C1S1 e Integrados · fontes oficiais'],
-    ['Automações','settings','integracoes','Rotinas e conexões'],
+    ['Boletins do Power BI','project','boletins','Pontos e metas do mês'],
+    ['Automações e IA','settings','automacoes','Rotinas, custo e motores da IA'],
   ] },
   { title: 'Área restrita', restricted: true, entries: [
     ['Finanças','settings','financas','Finanças pessoais'],
@@ -154,7 +159,8 @@ function render() {
   if (mode.kind === 'carregando') { $('#content').innerHTML = '<p class="empty">Conectando ao Meu Assessor…</p>'; return; }
   if (mode.kind === 'login') { $('#content').innerHTML = loginView(); return; }
   if (mode.kind === 'indisponivel') { $('#content').innerHTML = heading('MEU ASSESSOR','Indisponível agora','Não consegui falar com o Meu Assessor. Nenhum dado de exemplo é mostrado no modo real.') + '<section class="card"><button class="button" data-action="retry">Tentar de novo</button></section>'; return; }
-  if (SECOES[state.page] && (isReal() || !['igrejas','projetos'].includes(state.page))) {
+  mostrarAssistente(isReal());
+  if (SECOES[state.page] && (isReal() || !COM_DEMO.includes(state.page))) {
     if (isReal()) secaoAtual = { pagina: state.page, param: state.param, client, igrejas: mode.igrejas, igreja: mode.igreja, estado: mode.estado, alvo: $('#content'),
       definirIgreja: (v) => { mode.igreja = /^\d{1,6}$/.test(v) ? v : ''; secaoAtual.igreja = mode.igreja; }, aoSair: () => { mode.kind = 'login'; secaoAtual = null; render(); }, aviso: toast };
     if (isReal()) { if (state.param) mode.igreja = state.param; secaoAtual.igreja = mode.igreja; mostrarSecao(secaoAtual); }
@@ -235,6 +241,8 @@ async function boot() {
     applyReal(vm); mode.igrejas = (Array.isArray(igs) ? igs : Array.isArray(igs?.igrejas) ? igs.igrejas : [])
       .filter((i) => Number.isInteger(i?.id)).map((i) => ({ id: i.id, nome: String(i.nome || '') }));
     mode.kind = 'real'; mode.error = '';
+    montarAssistente({ client, aoSair: () => { mode.kind = 'login'; secaoAtual = null; render(); },
+      contexto: () => { const t = TITULOS[state.page] || pages.find(p=>p[0]===state.page)?.[1] || ''; const ig = mode.igrejas.find(i=>String(i.id)===String(mode.igreja))?.nome; return [t, ig && `igreja ${ig}`].filter(Boolean).join(' · '); } });
   }
   catch (error) { mode.kind = error instanceof ApiError && error.code === 'sessao' ? 'login' : 'indisponivel'; }
   render();
