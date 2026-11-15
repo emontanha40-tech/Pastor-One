@@ -45,6 +45,10 @@ const dados = {
   '/api/v1/planejamento/itinerario': { ano: 2026, anos: [2026], hoje, igreja: null, sem_fonte: '', fontes: [{ pdf: 'itinerario-sintetico.pdf', versao: 1 }],
     eventos: [{ inicio: `${hoje.slice(0, 7)}-20`, fim: `${hoje.slice(0, 7)}-20`, titulo: 'Culto na Norte', local: '', igreja: 'Igreja Sintética Norte' }],
     por_igreja: [{ igreja: 'Igreja Sintética Norte', atendimentos: 6, ultimo: '2026-10-10', proximo: `${hoje.slice(0, 7)}-20` }, { igreja: 'Igreja Sintética Sul', atendimentos: 0, ultimo: null, proximo: null }] },
+  // calendário anual da ANP sintético: um evento daqui a 3 dias e outro em andamento (testa o telão de campanhas)
+  '/api/v1/planejamento/anp': { ano: 2026, anos: [2026], hoje, igreja: null, sem_fonte: '', fontes: [{ pdf: 'anp-sintetica.pdf', versao: 1 }],
+    eventos: [{ inicio: new Date(Date.now() + 3 * 864e5).toISOString().slice(0, 10), fim: new Date(Date.now() + 3 * 864e5).toISOString().slice(0, 10), titulo: 'Semana de Oração Sintética', local: 'Igreja Sintética Norte', departamento: 'Ministério Pessoal' },
+      { inicio: new Date(Date.now() - 864e5).toISOString().slice(0, 10), fim: new Date(Date.now() + 5 * 864e5).toISOString().slice(0, 10), titulo: 'Campanha Jovem Sintética', local: '', departamento: 'Jovens' }] },
   '/api/v1/catalogo': { boletins: [{ codigo: 'c1s1', indicadores: [{ codigo: 'dizimistas', nome: 'Dizimistas' }] }] },
   '/api/v1/indicadores/dizimistas': { nome: 'Dizimistas', fontes: [{ boletim: 'c1s1', valor: 47.3, por_igreja: [{ igreja: 'Igreja Sintética Norte', valor: 55.5 }, { igreja: 'Igreja Sintética Sul', valor: 28 }] }] },
   '/api/v1/indicadores/dizimistas/historico': { series: [{ boletim: 'c1s1', pontos: [{ periodo: '2026-09', valor: 45 }, { periodo: '2026-10', valor: 47.3 }] }] },

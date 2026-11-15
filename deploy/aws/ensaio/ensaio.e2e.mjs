@@ -75,6 +75,8 @@ test('dono: Google + senha/código do Meu Assessor → painel com os dados (fict
   page.on('response', (r) => { if (r.status() >= 400 && !r.url().includes('/api/v1/')) falhas.push(`${r.status()} ${r.url()}`); });
   await page.goto('/pastor/#/painel');
   await page.waitForSelector('#lg-usuario', { timeout: 15000 });
+  if (await page.locator('.ent-abrir').isVisible().catch(() => false)) { await page.click('.ent-abrir'); await page.waitForTimeout(450); }   // arte: o formulário sobe ao tocar em Entrar
+
   await page.fill('#lg-usuario', 'dono-teste');
   await page.fill('#lg-senha', 'senha-teste');
   await page.fill('#lg-codigo', '123456');

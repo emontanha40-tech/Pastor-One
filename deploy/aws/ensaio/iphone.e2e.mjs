@@ -11,7 +11,7 @@ const BASE = process.env.ENSAIO_BASE || 'https://localhost:18443';
 // fileURLToPath: a pasta tem espaço ("Meu assessor"); .pathname gravaria em "Meu%20assessor"
 const FOTOS = fileURLToPath(new URL('../dist/iphone/', import.meta.url));
 const APARELHOS = ['iPhone 16', 'iPhone 15 Pro Max', 'iPhone 16e'];
-const TELAS = ['painel', 'inicio', 'igrejas', 'agenda', 'visitas', 'assessor'];
+const TELAS = ['painel', 'inicio', 'igrejas', 'agenda', 'visitas', 'assessor', 'mais'];
 let browser;
 
 before(async () => { browser = await webkit.launch(); await mkdir(FOTOS, { recursive: true }); });
@@ -42,10 +42,13 @@ for (const aparelho of APARELHOS) {
     await page.waitForTimeout(400); // o cartão entra com animação de 0,3 s; antes disso a foto sai sem o formulário
     await page.screenshot({ path: `${FOTOS}${nome}-acesso.png` });
 
+    if (await page.locator('.ent-abrir').isVisible().catch(() => false)) { await page.click('.ent-abrir'); await page.waitForTimeout(450); }   // arte: o formulário sobe ao tocar em Entrar
+
     await page.tap('#lg-usuario'); await page.fill('#lg-usuario', 'dono-teste');
     await page.fill('#lg-senha', 'senha-teste'); await page.fill('#lg-codigo', '123456');
     await page.tap('#login-form button[type=submit]');
-    await page.waitForSelector('text=CONECTADO', { timeout: 15000 });
+    await page.waitForSelector('#bottom-navigation a.nav-inicio', { timeout: 15000 });   // abre no Início (arte oficial)
+    await page.goto('/pastor/#/painel'); await page.waitForSelector('text=CONECTADO', { timeout: 15000 });
     assert.ok((await page.textContent('#content')).includes('Igreja Sintética Norte'));
 
     // Cada tela: carrega, cabe na largura do iPhone e tem a navegação inferior visível.

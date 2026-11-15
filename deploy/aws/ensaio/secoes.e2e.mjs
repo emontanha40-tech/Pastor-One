@@ -19,9 +19,11 @@ async function entrar(browser, opcoes) {
   await page.goto('/pastor/#/painel');
   await Promise.all([page.waitForNavigation(), page.click('#entrar-dono')]);
   await page.waitForSelector('#lg-usuario');
+  if (await page.locator('.ent-abrir').isVisible().catch(() => false)) { await page.click('.ent-abrir'); await page.waitForTimeout(450); }   // arte: o formulário sobe ao tocar em Entrar
+
   await page.fill('#lg-usuario', 'dono-teste'); await page.fill('#lg-senha', 'senha-teste'); await page.fill('#lg-codigo', '123456');
   await page.click('#login-form button[type=submit]');
-  await page.waitForSelector('text=CONECTADO', { timeout: 15000 });
+  await page.waitForSelector('#bottom-navigation a.nav-inicio', { timeout: 15000 });
   return { ctx, page };
 }
 async function abrir(page, rota, espera) {
@@ -121,8 +123,19 @@ for (const [nome, navegador, opcoes] of [['iPhone 16', () => wk, devices['iPhone
     t = await abrir(page, 'indicadores', 'Evolução mês a mês');
     assert.ok(await page.locator('polyline.gx-linha').count() === 1, 'gráfico de linha da evolução');
 
-    // Assessor flutuante: pergunta com contexto e comando que só roda depois do Confirmar.
-    await page.click('#fab-assessor');
+    // Início (estilo app): telão com as campanhas da ANP, assessor, atalhos e a barra com o Início em destaque.
+    t = await abrir(page, 'inicio', 'Apascenta as minhas ovelhas');
+    assert.ok(t.includes('Semana de Oração Sintética') && t.includes('faltam 3 dias') && t.includes('Campanha Jovem Sintética') && t.includes('em andamento'), 'telão com eventos da ANP');
+    assert.equal(await page.locator('.ini-slide').count(), 3, 'versículo + um slide por evento, sem repetir');
+    assert.ok(t.includes('Para seu dia a dia') && t.includes('Gestão do distrito') && t.includes('Meu Assessor'), 'blocos do Início');
+    assert.equal(await page.locator('#bottom-navigation a, #bottom-navigation button').count(), 5, 'barra com 5 itens');
+    assert.equal(await page.locator('#bottom-navigation a.nav-inicio[aria-current="page"]').count(), 1, 'Início ativo');
+    assert.deepEqual((await page.locator('#bottom-navigation a').allInnerTexts()).map((x) => x.trim()), ['Início', 'Agenda', 'Pessoas', 'Indicadores', 'Mais'], 'barra igual à arte');
+    assert.ok(t.includes('Apascenta as minhas ovelhas') && t.includes('Visitas') && t.includes('Decisões') && t.includes('Hoje'), 'elementos da arte');
+    await foto('inicio-app');
+
+    // Assessor (pela barra inferior): pergunta com contexto e comando que só roda depois do Confirmar.
+    await page.click('.ini-link[data-action="abrir-assessor"]');   // no Início, pelo cartão "Seu assessor"
     await page.fill('#pa-texto', 'quem está sem visita?'); await page.click('#pa-form button[type=submit]');
     await page.waitForSelector('text=Resposta sintética do assessor.');
     await page.click('[data-pa-modo="comando"]');
@@ -144,7 +157,7 @@ for (const [nome, navegador, opcoes] of [['iPhone 16', () => wk, devices['iPhone
     assert.deepEqual(audio, [200, 413], 'áudio de ~1 MB passa; acima de 4,6 MB o portão recusa');
 
     // Menu "Mais": as seções abrem de verdade (nada de aviso "em breve").
-    await abrir(page, 'inicio', 'Meu ministério');
+    await abrir(page, 'mais', 'Meu ministério');
     for (const r of ['secretario', 'nomeacoes', 'comissao', 'indicadores', 'fidelidade', 'financas', 'itinerario', 'anp', 'planejador', 'escola', 'boletins', 'atencao', 'automacoes', 'aniversarios']) {
       assert.equal(await page.locator(`a.ministry-item[href="#/${r}"]`).count(), 1, `menu leva a ${r}`);
     }
