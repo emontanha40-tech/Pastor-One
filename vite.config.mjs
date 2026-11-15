@@ -1,12 +1,13 @@
 import { defineConfig } from 'vite';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { API_GET, API_POST } from './public/conexao/rotas.js';
 const project=path.dirname(fileURLToPath(import.meta.url));
 const root=path.join(project,'public');
 // Modo real LOCAL (opcional): PASTOR_ONE_API=http://127.0.0.1:8000 repassa só /api/v1 ao backend do Meu Assessor,
 // na MESMA origem do estúdio (cookie HttpOnly do backend). Só loopback; sem a variável, a API segue desconectada (503).
 const apiTarget=(()=>{const v=process.env.PASTOR_ONE_API||'';return /^http:\/\/127\.0\.0\.1:\d{2,5}$/.test(v)?v:'';})();
-const apiPosts=new Set(['/api/v1/entrar','/api/v1/sair','/api/v1/confirmar','/api/v1/assistente']);
+const apiPosts=new Set(API_POST);   // lista fechada única (public/conexao/rotas.js)
 const headers={
   'Cache-Control':'no-store',
   'X-Content-Type-Options':'nosniff',
@@ -33,7 +34,8 @@ export default defineConfig({
         // A cópia original é preservada, mas não executada pelo estúdio/HMR.
         if(pathname==='/app'||pathname.startsWith('/app/')){res.statusCode=403;res.end('Interface de referência preservada. Use o preview estático.');return;}
         if(apiTarget&&pathname.startsWith('/api/v1/')){
-          if(req.method==='GET'||req.method==='HEAD'||(req.method==='POST'&&apiPosts.has(pathname))){next();return;}
+          if(((req.method==='GET'||req.method==='HEAD')&&API_GET.test(pathname))||(req.method==='POST'&&apiPosts.has(pathname))){next();return;}
+          if(req.method==='GET'||req.method==='HEAD'){res.statusCode=404;res.end();return;}
           res.statusCode=405;res.end();return;
         }
         if(pathname.startsWith('/api/')){

@@ -2,6 +2,7 @@
 // Google OIDC exige seleção e configuração explícitas, sem fallback anônimo.
 import {packageFiles} from './package-files.mjs';
 import {ownerGate} from './owner-auth.mjs';
+import { API_GET, API_POST } from '../public/conexao/rotas.js';
 
 const allowedAssets=new Set(packageFiles.map(p=>'/'+p.replace(/^public\//,'')));
 const securityHeaders={
@@ -27,8 +28,8 @@ const message=(body,status)=>secured(new Response(body,{status,headers:{'Content
 // ---- Repasse da API do Meu Assessor (WEB-APP-02). DESLIGADO sem os três segredos: API_ORIGIN (https do túnel, nunca
 // workers.dev), API_CLIENT_ID e API_CLIENT_SECRET (token de serviço do Cloudflare Access). Só depois do portão do dono.
 const BACKEND_COOKIE='pastorone_sessao';
-const API_GET=/^\/api\/v1\/(?:eu|igrejas|igrejas\/\d{1,6}|distrito|fontes|alertas|aniversarios\/(?:hoje|proximos|mes\/\d{1,2})|agenda|agenda\/hoje|visitas|sem-visita|status|membros\/contagem|indicadores\/[a-z0-9_-]{1,40}(?:\/historico)?)$/;
-const API_POST=new Set(['/api/v1/entrar','/api/v1/sair','/api/v1/confirmar','/api/v1/assistente']);
+// Lista fechada única: a mesma do app, do Vite e do Caddy (public/conexao/rotas.js).
+const API_POST_SET=new Set(API_POST);
 export function apiConfiguration(env){
   try{
     const origin=new URL(env.API_ORIGIN);
@@ -53,7 +54,7 @@ export async function proxyApi(request,env,pathname,fetcher=fetch){
   if(!cfg)return apiError('Ambiente privado de testes: API desconectada.',503);
   const url=new URL(request.url);
   const get=['GET','HEAD'].includes(request.method)&&API_GET.test(pathname);
-  const post=request.method==='POST'&&API_POST.has(pathname);
+  const post=request.method==='POST'&&API_POST_SET.has(pathname);
   if(!get&&!post)return apiError('Não permitido.',request.method==='GET'?404:405);
   if(url.search.length>200)return apiError('Consulta inválida.',400);
   if(post){

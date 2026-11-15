@@ -35,7 +35,7 @@ test('leitura da lista fechada passa com o token de serviço; só o cookie do ba
 
 test('fora da lista: webhook, outras rotas e métodos são recusados sem chamar o backend', async () => {
   const never = () => assert.fail('não pode chamar o backend');
-  for (const [path, method, status] of [['/api/v1/webhook/evolution', 'GET', 404], ['/api/v1/financas/mes', 'GET', 404],
+  for (const [path, method, status] of [['/api/v1/webhook/evolution', 'GET', 404], ['/api/v1/membros/pessoa', 'GET', 404], ['/api/v1/custos', 'GET', 404], ['/api/v1/visitas/1/detalhes', 'GET', 404],
     ['/api/v1/eu', 'DELETE', 405], ['/api/v1/distrito', 'POST', 405], ['/api/v1/../webhook', 'GET', 404]]) {
     const r = await proxyApi(req('/api/v1/eu', { method }), env, path, never);
     assert.equal(r.status, status, `${method} ${path}`);
@@ -69,4 +69,21 @@ test('backend fora do ar ou redirecionando: 503 sem detalhes internos', async ()
   assert.doesNotMatch(await r.text(), /127\.0\.0\.1|ECONN/);
   r = await proxyApi(req('/api/v1/eu'), env, '/api/v1/eu', async () => new Response(null, { status: 302, headers: { Location: 'https://outro.invalid' } }));
   assert.equal(r.status, 503);
+});
+
+// A lista fechada é UMA só: app (rotas.js), Vite, Worker e Caddy (AWS) precisam bater exatamente.
+test('lista de rotas do Caddy é idêntica à fonte única (rotas.js)',async()=>{
+  const { readFile } = await import('node:fs/promises');
+  const { API_GET_FONTE, API_POST } = await import('../../public/conexao/rotas.js');
+  const caddy = await readFile(new URL('../../deploy/aws/Caddyfile', import.meta.url), 'utf8');
+  assert.equal(caddy.match(/path_regexp (\^\/api\/v1\/.*)\n/)[1], API_GET_FONTE);
+  assert.deepEqual(caddy.match(/@envio \{\s*method POST\s*path ([^\n]+)\n/)[1].trim().split(/\s+/), [...API_POST]);
+});
+test('Worker usa a fonte única: rota nova passa, rota sensível fora da lista não',async()=>{
+  const env = { API_ORIGIN: 'https://api.exemplo.invalid', API_CLIENT_ID: 'abc123.access', API_CLIENT_SECRET: 'segredo-sintetico-1234567890' };
+  let chamadas = 0; const fetcher = async () => { chamadas++; return new Response('{}', { status: 200, headers: { 'Content-Type': 'application/json' } }); };
+  const r = (p) => new Request('https://app.exemplo.invalid' + p);
+  assert.equal((await proxyApi(r('/api/v1/nomeacoes/3'), env, '/api/v1/nomeacoes/3', fetcher)).status, 200);
+  assert.equal((await proxyApi(r('/api/v1/membros/pessoa'), env, '/api/v1/membros/pessoa', fetcher)).status, 404);
+  assert.equal(chamadas, 1);
 });

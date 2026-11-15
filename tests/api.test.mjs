@@ -65,3 +65,53 @@ test('saída usa exclusivamente o endpoint de encerramento de sessão',async()=>
   let call;const api=createAssessorClient(async(...args)=>{call=args;return response({ok:true});});
   await api.sair();assert.equal(call[0],'/api/v1/sair');assert.equal(call[1].method,'POST');assert.equal(call[1].body,'{}');
 });
+
+// ---- Seções ligadas ao Meu Assessor (15/11/2026): lista fechada, área restrita, código e PDF ----
+test('rotas fora da lista fechada são recusadas antes de qualquer requisição',async()=>{
+  let calls=0;const api=createAssessorClient(async()=>{calls++;return response({});});
+  for (const p of ['/membros/pessoa','/visitas/1/detalhes','/custos','/escola-sabatina/pessoa','/../eu','/nomeacoes/x']) {
+    await assert.rejects(api.ler(p),e=>e.code==='entrada',p);
+  }
+  await assert.rejects(api.ler('/membros',{nome:'Fulano de Tal'}),e=>e.code==='entrada');   // espaço/nome na URL: não
+  assert.equal(calls,0);
+});
+test('leituras da lista passam com parâmetros simples na URL',async()=>{
+  const urls=[];const api=createAssessorClient(async(u)=>{urls.push(u);return response({});});
+  await api.ler('/nomeacoes/12');await api.ler('/planejamento/itinerario',{ano:2026,igreja_id:3});await api.ler('/fidelidade',{tipo:'dizimo'});
+  assert.deepEqual(urls,['/api/v1/nomeacoes/12','/api/v1/planejamento/itinerario?ano=2026&igreja_id=3','/api/v1/fidelidade?tipo=dizimo']);
+});
+test('403 em rota 🔒 vira pedido de código, sem ler o corpo; em outras, recusa',async()=>{
+  let reads=0;const res=response({},403);res.json=async()=>{reads++;return {};};
+  const api=createAssessorClient(async()=>res);
+  await assert.rejects(api.ler('/fidelidade'),e=>e.code==='restrito');
+  await assert.rejects(api.ler('/financas/mes'),e=>e.code==='restrito');
+  await assert.rejects(api.ler('/distrito'),e=>e.code==='negado');
+  assert.equal(reads,0);
+});
+test('código errado NÃO derruba a sessão (401 do /confirmar vira "codigo")',async()=>{
+  let call;const api=createAssessorClient(async(...a)=>{call=a;return response({},401);});
+  await assert.rejects(api.confirmar('123456'),e=>e.code==='codigo');
+  assert.equal(call[0],'/api/v1/confirmar');assert.deepEqual(JSON.parse(call[1].body),{codigo:'123456'});
+  await assert.rejects(api.confirmar('12a456'),e=>e.code==='entrada');
+});
+test('perguntas aos agentes vão no corpo; nome de pessoa nunca na URL',async()=>{
+  const calls=[];const api=createAssessorClient(async(...a)=>{calls.push(a);return response({resposta:'ok'});});
+  await api.secretario('Grupo pode ter ancião?');await api.planejador('Plano 2027',[['pastor','a'.repeat(5000)],['assessor','b']]);
+  await api.fidelidadePessoa('Pessoa Ficticia','dizimo');
+  assert.deepEqual(calls.map(c=>c[0]),['/api/v1/secretario','/api/v1/planejador','/api/v1/fidelidade/pessoa']);
+  assert.ok(calls.every(c=>c[1].method==='POST'&&c[1].body.length<8192));
+  assert.equal(JSON.parse(calls[1][1].body).historico[0][1].length,700);
+  assert.deepEqual(JSON.parse(calls[2][1].body),{nome:'Pessoa Ficticia',tipo:'dizimo'});
+});
+test('PDF só de rota .pdf da lista e só com tipo application/pdf',async()=>{
+  const ok={status:200,ok:true,headers:new Headers({'content-type':'application/pdf','content-disposition':'attachment; filename="relacao-oficiais.pdf"'}),blob:async()=>'PDF'};
+  const api=createAssessorClient(async()=>ok);
+  assert.deepEqual(await api.pdf('/relatorios/nomeacoes/3.pdf'),{blob:'PDF',nome:'relacao-oficiais.pdf'});
+  await assert.rejects(api.pdf('/distrito'),e=>e.code==='entrada');
+  const html=createAssessorClient(async()=>response('<html>',200,'text/html'));
+  await assert.rejects(html.pdf('/relatorios/distrito.pdf'),e=>e.code==='resposta');
+});
+test('404 de seção ainda não publicada no backend vira aviso claro (sem detalhes)',async()=>{
+  const api=createAssessorClient(async()=>response({detail:'interno'},404));
+  await assert.rejects(api.ler('/comissao-intencional/1'),e=>e.code==='ausente'&&!e.message.includes('interno'));
+});

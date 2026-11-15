@@ -80,11 +80,11 @@
 
 			@leitura {
 				method GET HEAD
-				path_regexp ^/api/v1/(?:eu|igrejas|igrejas/\d{1,6}|distrito|fontes|alertas|aniversarios/(?:hoje|proximos|mes/\d{1,2})|agenda|agenda/hoje|visitas|sem-visita|status|membros/contagem|indicadores/[a-z0-9_-]{1,40}(?:/historico)?)$
+				path_regexp ^/api/v1/(?:eu|igrejas|igrejas/\d{1,6}|distrito|fontes|alertas|aniversarios/(?:hoje|proximos|mes/\d{1,2})|agenda|agenda/hoje|visitas|sem-visita|status|membros|membros/contagem|lideres|estudos|relatorio-pastoral|catalogo|leituras|boletins/(?:c1s1|bim)|indicadores/[a-z0-9_-]{1,40}(?:/historico)?|escola-sabatina|fidelidade|financas/(?:mes|ontem)|nomeacoes/\d{1,6}(?:/fidelidade)?|comissao-intencional/\d{1,6}|planejamento/(?:itinerario|anp|departamentais)|relatorios/(?:distrito|igreja/\d{1,6}|nomeacoes/\d{1,6}|comissao-intencional/\d{1,6})\.pdf)$
 			}
 			@envio {
 				method POST
-				path /api/v1/entrar /api/v1/sair /api/v1/confirmar /api/v1/assistente
+				path /api/v1/entrar /api/v1/sair /api/v1/confirmar /api/v1/assistente /api/v1/secretario /api/v1/planejador /api/v1/fidelidade/pessoa
 			}
 			request_body @envio {
 				max_size 8KB
