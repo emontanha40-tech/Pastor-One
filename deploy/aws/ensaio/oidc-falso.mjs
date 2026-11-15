@@ -30,8 +30,10 @@ http.createServer((req, res) => {
       return u.toString();
     };
     res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
-    return res.end(`<!doctype html><title>Google falso (ensaio)</title><h1>Google falso — ensaio local</h1>
-<a id="entrar-dono" href="${esc(link(DONO))}">Entrar como ${esc(DONO)}</a><br>
+    // viewport de celular (como a tela real do Google), para o teste do iPhone tocar no lugar certo
+    return res.end(`<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><title>Google falso (ensaio)</title>
+<style>a{display:block;padding:14px;margin:10px 0;border:1px solid #888;border-radius:8px}</style><h1>Google falso — ensaio local</h1>
+<a id="entrar-dono" href="${esc(link(DONO))}">Entrar como ${esc(DONO)}</a>
 <a id="entrar-intruso" href="${esc(link(INTRUSO))}">Entrar como ${esc(INTRUSO)}</a>`);
   }
   if (url.pathname === '/token' && req.method === 'POST') {

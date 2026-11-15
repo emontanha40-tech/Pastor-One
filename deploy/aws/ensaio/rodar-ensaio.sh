@@ -29,4 +29,4 @@ trap limpar EXIT
 # Espera o HTTPS responder.
 i=0; until curl -sk -o /dev/null https://localhost:18443/saude; do i=$((i+1)); [ $i -lt 30 ] || { $COMPOSE logs --tail 40; exit 1; }; sleep 1; done
 
-(cd ../.. && node --test deploy/aws/ensaio/ensaio.e2e.mjs)
+(cd ../.. && node --test --test-concurrency=1 deploy/aws/ensaio/ensaio.e2e.mjs deploy/aws/ensaio/iphone.e2e.mjs)
