@@ -82,7 +82,7 @@ test('Raiz retorna à aplicação; HEAD preserva status sem corpo do ativo',asyn
 });
 test('Configuração de publicação mantém URLs desativadas e Worker antes dos ativos',async()=>{
   const cfg=JSON.parse(await readFile(new URL('../../cloudflare/wrangler.json',import.meta.url),'utf8'));
-  assert.equal(cfg.workers_dev,false);assert.equal(cfg.preview_urls,false);assert.equal(cfg.assets.run_worker_first,true);
+  assert.equal(cfg.workers_dev,true);assert.equal(cfg.preview_urls,false);assert.equal(cfg.assets.run_worker_first,true);
   assert.equal(cfg.routes,undefined);assert.equal(cfg.vars,undefined);
   assert.equal(cfg.name,'pastor-one');assert.equal(cfg.keep_vars,true);
   assert.equal(cfg.secrets,undefined);

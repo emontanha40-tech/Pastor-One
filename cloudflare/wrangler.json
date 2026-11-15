@@ -2,7 +2,7 @@
   "name": "pastor-one",
   "main": "worker.mjs",
   "compatibility_date": "2026-11-06",
-  "workers_dev": false,
+  "workers_dev": true,
   "preview_urls": false,
   "build": {
     "cwd": ".",
