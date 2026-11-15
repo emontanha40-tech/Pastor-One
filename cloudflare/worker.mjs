@@ -2,7 +2,7 @@
 // Google OIDC exige seleção e configuração explícitas, sem fallback anônimo.
 import {packageFiles} from './package-files.mjs';
 import {ownerGate} from './owner-auth.mjs';
-import { API_GET, API_POST } from '../public/conexao/rotas.js';
+import { API_GET, API_POST, LIMITE_CORPO, LIMITE_AUDIO } from '../public/conexao/rotas.js';
 
 const allowedAssets=new Set(packageFiles.map(p=>'/'+p.replace(/^public\//,'')));
 const securityHeaders={
@@ -66,7 +66,7 @@ export async function proxyApi(request,env,pathname,fetcher=fetch){
     }
   }
   const body=post?await request.text():undefined;
-  if(body&&body.length>8192)return apiError('Pedido grande demais.',413);
+  if(body&&body.length>(pathname==='/api/v1/transcrever'?LIMITE_AUDIO:LIMITE_CORPO))return apiError('Pedido grande demais.',413);
   const headers=new Headers({'Accept':'application/json','CF-Access-Client-Id':cfg.id,'CF-Access-Client-Secret':cfg.secret});
   if(post)headers.set('Content-Type','application/json');
   const cookie=backendCookie(request.headers.get('Cookie'));

@@ -23,11 +23,11 @@ export class ApiError extends Error {
   constructor(code) { super(messages[code] || messages.falha); this.name = 'ApiError'; this.code = code; }
 }
 export function createAssessorClient(fetcher = globalThis.fetch, timeoutMs = 10000) {
-  async function request(path, body, { pdf = false, confirmacao = false } = {}) {
+  async function request(path, body, { pdf = false, confirmacao = false, tempo = timeoutMs } = {}) {
     const caminho = `/api/v1${path.split('?')[0]}`;
     if (body === undefined ? !API_GET.test(caminho) : !API_POST.includes(caminho)) throw new ApiError('entrada');
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    const timer = setTimeout(() => controller.abort(), tempo);
     try {
       const response = await fetcher(`/api/v1${path}`, {
         method: body === undefined ? 'GET' : 'POST',
@@ -98,6 +98,15 @@ export function createAssessorClient(fetcher = globalThis.fetch, timeoutMs = 100
       .map(([quem, fala]) => [quem === 'pastor' ? 'pastor' : 'assessor', String(fala || '').slice(0, 700)]);
     return request('/planejador', { pergunta: p, historico: h });
   };
+  // Áudio gravado no app → texto (Whisper do Meu Assessor). O áudio não é guardado; o texto volta para conferir.
+  client.transcrever = (audio, formato) => (typeof audio === 'string' && audio.length > 100 && audio.length <= 4600000
+    && ['webm', 'mp4', 'm4a', 'ogg', 'wav'].includes(formato) ? request('/transcrever', { audio, formato }, { tempo: 60000 })
+    : Promise.reject(new ApiError('entrada')));
+  // Comando em dois passos: propor (nada é feito) e confirmar com o token de uso único.
+  client.comando = (t) => { const p = texto(t, 1000); return p ? request('/comando', { texto: p }) : Promise.reject(new ApiError('entrada')); };
+  client.confirmarComando = (token, resposta = 'sim') => (typeof token === 'string' && /^[A-Za-z0-9_-]{10,64}$/.test(token)
+    && ['sim', 'nao'].includes(resposta) ? request('/comando/confirmar', { token, resposta }, { tempo: 60000 })
+    : Promise.reject(new ApiError('entrada')));
   client.fidelidadePessoa = (nome, tipo) => {
     const n = typeof nome === 'string' && nome.trim().length >= 2 ? nome.trim().slice(0, 120) : null;
     return n ? request('/fidelidade/pessoa', { nome: n, ...(tipo === 'dizimo' || tipo === 'oferta' ? { tipo } : {}) }) : Promise.reject(new ApiError('entrada'));

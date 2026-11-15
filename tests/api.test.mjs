@@ -69,7 +69,7 @@ test('saída usa exclusivamente o endpoint de encerramento de sessão',async()=>
 // ---- Seções ligadas ao Meu Assessor (15/11/2026): lista fechada, área restrita, código e PDF ----
 test('rotas fora da lista fechada são recusadas antes de qualquer requisição',async()=>{
   let calls=0;const api=createAssessorClient(async()=>{calls++;return response({});});
-  for (const p of ['/membros/pessoa','/visitas/1/detalhes','/custos','/escola-sabatina/pessoa','/../eu','/nomeacoes/x']) {
+  for (const p of ['/membros/pessoa','/visitas/1/detalhes','/escola-sabatina/reclassificar','/escola-sabatina/pessoa','/../eu','/nomeacoes/x']) {
     await assert.rejects(api.ler(p),e=>e.code==='entrada',p);
   }
   await assert.rejects(api.ler('/membros',{nome:'Fulano de Tal'}),e=>e.code==='entrada');   // espaço/nome na URL: não
@@ -114,4 +114,14 @@ test('PDF só de rota .pdf da lista e só com tipo application/pdf',async()=>{
 test('404 de seção ainda não publicada no backend vira aviso claro (sem detalhes)',async()=>{
   const api=createAssessorClient(async()=>response({detail:'interno'},404));
   await assert.rejects(api.ler('/comissao-intencional/1'),e=>e.code==='ausente'&&!e.message.includes('interno'));
+});
+test('áudio e comandos: rotas próprias, token validado, nada vai sem o formato certo',async()=>{
+  const calls=[];const api=createAssessorClient(async(...a)=>{calls.push(a);return response({ok:true});});
+  await api.transcrever('A'.repeat(200),'mp4');await api.comando('marcar visita sexta');await api.confirmarComando('abcdefghijklmnop','nao');
+  assert.deepEqual(calls.map(c=>c[0]),['/api/v1/transcrever','/api/v1/comando','/api/v1/comando/confirmar']);
+  assert.deepEqual(JSON.parse(calls[2][1].body),{token:'abcdefghijklmnop',resposta:'nao'});
+  await assert.rejects(api.transcrever('A'.repeat(200),'exe'),e=>e.code==='entrada');
+  await assert.rejects(api.confirmarComando('token com espaço','sim'),e=>e.code==='entrada');
+  await assert.rejects(api.confirmarComando('abcdefghijklmnop','talvez'),e=>e.code==='entrada');
+  assert.equal(calls.length,3);
 });

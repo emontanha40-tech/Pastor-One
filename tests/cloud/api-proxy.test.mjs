@@ -35,7 +35,7 @@ test('leitura da lista fechada passa com o token de serviço; só o cookie do ba
 
 test('fora da lista: webhook, outras rotas e métodos são recusados sem chamar o backend', async () => {
   const never = () => assert.fail('não pode chamar o backend');
-  for (const [path, method, status] of [['/api/v1/webhook/evolution', 'GET', 404], ['/api/v1/membros/pessoa', 'GET', 404], ['/api/v1/custos', 'GET', 404], ['/api/v1/visitas/1/detalhes', 'GET', 404],
+  for (const [path, method, status] of [['/api/v1/webhook/evolution', 'GET', 404], ['/api/v1/membros/pessoa', 'GET', 404], ['/api/v1/visitas/1/detalhes', 'GET', 404],
     ['/api/v1/eu', 'DELETE', 405], ['/api/v1/distrito', 'POST', 405], ['/api/v1/../webhook', 'GET', 404]]) {
     const r = await proxyApi(req('/api/v1/eu', { method }), env, path, never);
     assert.equal(r.status, status, `${method} ${path}`);
@@ -77,7 +77,11 @@ test('lista de rotas do Caddy é idêntica à fonte única (rotas.js)',async()=>
   const { API_GET_FONTE, API_POST } = await import('../../public/conexao/rotas.js');
   const caddy = await readFile(new URL('../../deploy/aws/Caddyfile', import.meta.url), 'utf8');
   assert.equal(caddy.match(/path_regexp (\^\/api\/v1\/.*)\n/)[1], API_GET_FONTE);
-  assert.deepEqual(caddy.match(/@envio \{\s*method POST\s*path ([^\n]+)\n/)[1].trim().split(/\s+/), [...API_POST]);
+  const envio = caddy.match(/@envio \{\s*method POST\s*path ([^\n]+)\n/)[1].trim().split(/\s+/);
+  const audio = caddy.match(/@audio \{\s*method POST\s*path ([^\n]+)\n/)[1].trim().split(/\s+/);
+  assert.deepEqual([...envio, ...audio].sort(), [...API_POST].sort());
+  assert.deepEqual(audio, ['/api/v1/transcrever']);   // só o áudio tem corpo grande
+  assert.match(caddy, /request_body @envio \{\s*max_size 8KB/);
 });
 test('Worker usa a fonte única: rota nova passa, rota sensível fora da lista não',async()=>{
   const env = { API_ORIGIN: 'https://api.exemplo.invalid', API_CLIENT_ID: 'abc123.access', API_CLIENT_SECRET: 'segredo-sintetico-1234567890' };

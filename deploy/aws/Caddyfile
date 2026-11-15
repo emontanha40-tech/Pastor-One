@@ -80,17 +80,26 @@
 
 			@leitura {
 				method GET HEAD
-				path_regexp ^/api/v1/(?:eu|igrejas|igrejas/\d{1,6}|distrito|fontes|alertas|aniversarios/(?:hoje|proximos|mes/\d{1,2})|agenda|agenda/hoje|visitas|sem-visita|status|membros|membros/contagem|lideres|estudos|relatorio-pastoral|catalogo|leituras|boletins/(?:c1s1|bim)|indicadores/[a-z0-9_-]{1,40}(?:/historico)?|escola-sabatina|fidelidade|financas/(?:mes|ontem)|nomeacoes/\d{1,6}(?:/fidelidade)?|comissao-intencional/\d{1,6}|planejamento/(?:itinerario|anp|departamentais)|relatorios/(?:distrito|igreja/\d{1,6}|nomeacoes/\d{1,6}|comissao-intencional/\d{1,6})\.pdf)$
+				path_regexp ^/api/v1/(?:eu|igrejas|igrejas/\d{1,6}|distrito|fontes|alertas|aniversarios/(?:hoje|proximos|mes/\d{1,2})|agenda|agenda/hoje|visitas|sem-visita|status|membros|membros/contagem|lideres|estudos|relatorio-pastoral|catalogo|leituras|boletins/(?:c1s1|bim)|automacoes|custos|ia/orcamento|indicadores/[a-z0-9_-]{1,40}(?:/historico)?|escola-sabatina|fidelidade|financas/(?:mes|ontem)|nomeacoes/\d{1,6}(?:/fidelidade)?|comissao-intencional/\d{1,6}|planejamento/(?:itinerario|anp|departamentais)|relatorios/(?:distrito|igreja/\d{1,6}|nomeacoes/\d{1,6}|comissao-intencional/\d{1,6})\.pdf)$
 			}
 			@envio {
 				method POST
-				path /api/v1/entrar /api/v1/sair /api/v1/confirmar /api/v1/assistente /api/v1/secretario /api/v1/planejador /api/v1/fidelidade/pessoa
+				path /api/v1/entrar /api/v1/sair /api/v1/confirmar /api/v1/assistente /api/v1/secretario /api/v1/planejador /api/v1/fidelidade/pessoa /api/v1/comando /api/v1/comando/confirmar
 			}
 			request_body @envio {
 				max_size 8KB
 			}
+			# áudio para transcrever (Whisper): só esta rota aceita corpo maior (base64 de até ~3 MB)
+			@audio {
+				method POST
+				path /api/v1/transcrever
+			}
+			request_body @audio {
+				max_size 4600KB
+			}
 			reverse_proxy @leitura {$UPSTREAM_API}
 			reverse_proxy @envio {$UPSTREAM_API}
+			reverse_proxy @audio {$UPSTREAM_API}
 
 			header Content-Type "application/json"
 			respond `{"detail":"Não permitido."}` 404
