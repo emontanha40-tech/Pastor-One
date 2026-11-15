@@ -32,7 +32,23 @@ sh deploy/aws/ensaio/rodar-ensaio.sh
 sh deploy/aws/backup/ensaio/rodar-ensaio-backup.sh
 ```
 
+## Fase 0 — auditoria só leitura (15/11/2026, perfil `matrix-auditor-restrito`, usuário IAM `Matrix-Auditor`)
+| Item | Resultado |
+|---|---|
+| Permissões do perfil | lê instâncias, firewall, IP fixo, snapshots, alarmes e métricas da Lightsail; **negado**: IAM, buckets, domínios, bancos gerenciados e tabela de preços (restrito, como deve ser) |
+| Instância `Connect-Projetos` | **ligada**, plano `large_3_1`: **8 GB RAM, 2 vCPU, 160 GB**, Ubuntu 24.04, sa-east-1a, criada em 07/11/2026 |
+| Capacidade | sobra para a pilha toda (o Mac usa ~1,4 GB: Evolution ~1 GB, app, Postgres, Redis) — **não precisa de servidor novo** |
+| IP fixo | `StaticIp-1` anexado |
+| Firewall | só **TCP 22** aberto, limitado a 2 endereços /32; **80 e 443 fechados** |
+| Snapshots | automático **ligado** (00:00 UTC), últimos 5 dias com sucesso |
+| Alarmes | nenhum |
+| Uso (24 h) | CPU 0 % e saída de rede 0 — a instância está parada (mas cobrada) |
+| Por dentro (SSH) | **não verificado**: o endereço atual do Mac não está entre os 2 liberados; liberar exige mudar o firewall (autorização) |
+
 ## Custos previstos (confirmar no preço oficial de sa-east-1 antes de contratar)
+> Atualização da Fase 0: a instância de 8 GB **já existe e já é cobrada** (plano `large_3_1`, referência pública ≈ US$ 40/mês;
+> o perfil de auditoria não lê a tabela de preços). Reaproveitá-la evita criar servidor novo; o custo **adicional** da
+> publicação fica só em S3 (< US$ 1) e snapshots manuais. Trocar por 4 GB (≈ US$ 24) só se você quiser reduzir o custo.
 | Item | Mensal (estimado) |
 |---|---|
 | Lightsail 4 GB RAM / 2 vCPU (IP fixo grátis quando anexado) | ≈ US$ 24 |
