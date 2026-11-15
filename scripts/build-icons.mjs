@@ -1,7 +1,7 @@
 // Subconjunto local e determinístico de Lucide. Nunca lê outros projetos.
-import { List,Calendar,Users,LayoutDashboard,ShieldCheck,Plus,House,Flag,Sparkles,Settings,Check,ArrowRight } from 'lucide';
+import { List,Calendar,Users,LayoutDashboard,ShieldCheck,Plus,House,Flag,Sparkles,Settings,Check,ArrowRight,Cake,BookOpen,Route,Bell,LogOut,Mic,MessageCircle,UserRound,LayoutGrid,ChevronRight,HeartHandshake,Church,Target,ChartColumn,Megaphone,ClipboardList } from 'lucide';
 import { writeFile,readFile } from 'node:fs/promises';
-const icons={list:List,calendar:Calendar,users:Users,'layout-dashboard':LayoutDashboard,'shield-check':ShieldCheck,plus:Plus,house:House,flag:Flag,sparkles:Sparkles,settings:Settings,check:Check,'arrow-right':ArrowRight};
+const icons={list:List,calendar:Calendar,users:Users,'layout-dashboard':LayoutDashboard,'shield-check':ShieldCheck,plus:Plus,house:House,flag:Flag,sparkles:Sparkles,settings:Settings,check:Check,'arrow-right':ArrowRight,cake:Cake,'book-open':BookOpen,route:Route,bell:Bell,'log-out':LogOut,mic:Mic,'message-circle':MessageCircle,'user-round':UserRound,'layout-grid':LayoutGrid,'chevron-right':ChevronRight,'heart-handshake':HeartHandshake,church:Church,target:Target,'chart-column':ChartColumn,megaphone:Megaphone,'clipboard-list':ClipboardList};
 const escape=value=>String(value).replace(/[&"<>]/g,c=>({'&':'&amp;','"':'&quot;','<':'&lt;','>':'&gt;'}[c]));
 const permitted=new Set(['path','line','rect','circle','polyline','polygon','ellipse']);
 const symbols=Object.entries(icons).map(([id,nodes])=>{
