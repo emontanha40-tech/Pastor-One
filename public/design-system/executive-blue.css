@@ -48,6 +48,8 @@ body[data-surface=workspace] {background:var(--po-shell)}
 [data-surface=workspace] .panel-agenda .event-title {font-size:14px;color:#17394f}
 [data-surface=workspace] .panel-agenda .event button {min-height:44px;min-width:52px;color:#174c6a;font-size:12px}
 [data-surface=workspace] .event-time {background:#edf3f7;border-radius:10px;padding:10px 6px;text-align:center;font-weight:650;color:#193b52;min-width:52px}
+/* A coluna do horário acompanha o selo (mín. 52 px); a coluna fixa de 35/42 px fazia o "19:30" invadir o título no iPhone. */
+[data-surface=workspace] .panel-agenda .event {grid-template-columns:auto minmax(0,1fr) auto}
 [data-surface=workspace] .event-detail {font-size:12px}
 [data-surface=workspace] .panel-assessor.po-card {background:linear-gradient(145deg,#e5f0f6,#fff);border-color:#cedfe9}
 [data-surface=workspace] .panel-assessor .panel-gold-button {min-height:44px;font-size:13px}
