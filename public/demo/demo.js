@@ -7,7 +7,11 @@ import { loadReal, missingNote, dayLabel } from './real-data.js';
 import { demoPastorProfile, districtHeading } from './pastor-profile.js';
 import { SECOES, TITULOS, mostrarSecao, ligarEventos } from './secoes.js';
 import { montarAssistente, mostrarAssistente } from './assistente.js';
-const COM_DEMO = ['igrejas','projetos','agenda','visitas'];   // telas que têm versão de demonstração
+import { inicio, ligarInicio } from './inicio.js';
+import { cenaEstrada } from './cenas.js';
+SECOES.inicio = inicio; TITULOS.inicio = 'Início';
+const COM_DEMO = ['igrejas','projetos','agenda','visitas','inicio'];   // telas que têm versão de demonstração
+let pararInicio = null;
 const esc = (value) => String(value).replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $ = (selector) => document.querySelector(selector);
 let exampleDate = '2026-11-05';
@@ -37,7 +41,7 @@ const client = createAssessorClient();
 const mode = { kind: MODO === 'real' ? 'carregando' : 'demo', real: null, error: '', user: '', igrejas: [], igreja: '', estado: {} };
 const isReal = () => mode.kind === 'real';
 const READ_ONLY = 'Somente leitura no app. Registre pelo WhatsApp do Meu Assessor.';
-const pages = [['inicio','Meu ministério','home'],['painel','Painel','home'],['igrejas','Igrejas e membros','people'],['agenda','Minha agenda','calendar'],['visitas','Visitas e cuidado','people'],['projetos','Projetos','project'],['assessor','Meu Assessor','assistant'],['integracoes','Conexões e segurança','settings'],...Object.entries(TITULOS).filter(([id])=>!COM_DEMO.includes(id)).map(([id,t])=>[id,t,'project'])];
+const pages = [['inicio','Meu ministério','home'],['painel','Painel','home'],['igrejas','Igrejas e membros','people'],['agenda','Minha agenda','calendar'],['visitas','Visitas e cuidado','people'],['projetos','Projetos','project'],['assessor','Meu Assessor','assistant'],['integracoes','Conexões e segurança','settings'],['mais','Mais','menu'],...Object.entries(TITULOS).filter(([id])=>!COM_DEMO.includes(id)).map(([id,t])=>[id,t,'project'])];
 let toastTimer;
 function toast(text) { $('#toast').textContent = text; $('#toast').hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => { $('#toast').hidden = true; }, 4500); }
 const heading = (eyebrow, title, subtitle, action = '') => `<div class="page-heading"><div><p class="eyebrow">${esc(eyebrow)}</p><h1>${esc(title)}</h1><p>${esc(subtitle)}</p></div><div class="heading-actions">${action}</div></div>`;
@@ -149,7 +153,7 @@ let secaoAtual = null;
 ligarEventos(() => secaoAtual);
 let pageTransition;
 function render() {
-  const [page, param = ''] = (location.hash.replace('#/','') || 'painel').split('/');
+  const [page, param = ''] = (location.hash.replace('#/','') || (MODO === 'real' ? 'inicio' : 'painel')).split('/');
   state.page = pages.some(p=>p[0]===page) ? page : 'inicio';
   state.param = /^\d{1,6}$/.test(param) ? param : '';
   document.body.dataset.page=state.page;
@@ -157,18 +161,25 @@ function render() {
   $('#breadcrumb').innerHTML = `Meu espaço <span>/</span> ${esc(label)}`;
   document.title = `${label} — Pastor One${isReal() ? '' : ' · demonstração'}`;
   if (mode.kind === 'carregando') { $('#content').innerHTML = '<p class="empty">Conectando ao Meu Assessor…</p>'; return; }
+  document.body.dataset.tela = mode.kind === 'login' ? 'entrar' : '';
   if (mode.kind === 'login') { $('#content').innerHTML = loginView(); return; }
   if (mode.kind === 'indisponivel') { $('#content').innerHTML = heading('MEU ASSESSOR','Indisponível agora','Não consegui falar com o Meu Assessor. Nenhum dado de exemplo é mostrado no modo real.') + '<section class="card"><button class="button" data-action="retry">Tentar de novo</button></section>'; return; }
   mostrarAssistente(isReal());
   if (SECOES[state.page] && (isReal() || !COM_DEMO.includes(state.page))) {
-    if (isReal()) secaoAtual = { pagina: state.page, param: state.param, client, igrejas: mode.igrejas, igreja: mode.igreja, estado: mode.estado, alvo: $('#content'),
+    pararInicio?.(); pararInicio = null;
+    if (isReal()) secaoAtual = { pagina: state.page, param: state.param, client, igrejas: mode.igrejas, igreja: mode.igreja, estado: mode.estado, alvo: $('#content'), real: mode.real,
+      aoDesenhar: (alvo) => { if (state.page === 'inicio') { pararInicio?.(); pararInicio = ligarInicio(alvo); } },
       definirIgreja: (v) => { mode.igreja = /^\d{1,6}$/.test(v) ? v : ''; secaoAtual.igreja = mode.igreja; }, aoSair: () => { mode.kind = 'login'; secaoAtual = null; render(); }, aviso: toast };
     if (isReal()) { if (state.param) mode.igreja = state.param; secaoAtual.igreja = mode.igreja; mostrarSecao(secaoAtual); }
     else $('#content').innerHTML = heading('MEU ASSESSOR', TITULOS[state.page], 'Esta seção mostra dados reais do Meu Assessor.') + '<p class="notice">Não há versão de demonstração desta seção. Ela aparece com o Meu Assessor conectado (endereço /pastor/).</p>';
-  } else { secaoAtual = null;
-  $('#content').innerHTML = ({inicio:ministryHome,painel:dashboard,igrejas:churchOverview,agenda,visitas:visits,projetos:projects,assessor:assistant,integracoes:integrations}[state.page])(); }
-  $('#bottom-navigation').innerHTML = [['painel','Painel','home'],['agenda','Agenda','calendar'],['visitas','Visitas','people'],['inicio','Mais','menu']].map(([id,label,symbol])=>`<a href="#/${id}" ${(state.page===id||(id==='inicio'&&!['painel','agenda','visitas'].includes(state.page))) ? 'aria-current="page"' : ''}>${icon(symbol)}<span>${label}</span></a>`).join('');
+  } else { secaoAtual = null; pararInicio?.(); pararInicio = null;
+  $('#content').innerHTML = ({inicio:ministryHome,painel:dashboard,igrejas:churchOverview,agenda,visitas:visits,projetos:projects,assessor:assistant,integracoes:integrations,mais:ministryHome}[state.page])(); }
+  $('#bottom-navigation').innerHTML = isReal()
+    ? [['inicio','Início','home'],['agenda','Agenda','calendar'],['membros','Pessoas','people'],['indicadores','Indicadores','chart'],['mais','Mais','menu']].map(([id,label,symbol])=>
+      `<a href="#/${id}" class="nav-${id}" ${(state.page===id||(id==='mais'&&!['inicio','agenda','membros','indicadores'].includes(state.page))) ? 'aria-current="page"' : ''}>${icon(symbol)}<span>${label}</span></a>`).join('')
+    : [['painel','Painel','home'],['agenda','Agenda','calendar'],['visitas','Visitas','people'],['inicio','Mais','menu']].map(([id,label,symbol])=>`<a href="#/${id}" ${(state.page===id||(id==='inicio'&&!['painel','agenda','visitas'].includes(state.page))) ? 'aria-current="page"' : ''}>${icon(symbol)}<span>${label}</span></a>`).join('');
   pageTransition?.cancel();
+  if(lastRenderedPage!==state.page) window.scrollTo(0,0);   // cada tela abre no topo
   if(lastRenderedPage!==state.page&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
     pageTransition=$('#content').animate([{opacity:.3,transform:'translateY(8px)'},{opacity:1,transform:'translateY(0)'}],{duration:260,easing:'cubic-bezier(.22,1,.36,1)'});
   }
@@ -187,6 +198,8 @@ document.addEventListener('click', (event) => {
   const button = event.target.closest('[data-action]'); if (!button) return;
   const id = Number(button.dataset.id);
   if (isReal() && ['new-event','complete-event','schedule-visit','project-step','project-reminder'].includes(button.dataset.action)) { event.preventDefault(); toast(READ_ONLY); return; }
+  if (button.dataset.action === 'abrir-entrada') { event.preventDefault(); const e = button.closest('.ent'); e.classList.add('aberta'); e.querySelector('#lg-usuario')?.focus({ preventScroll: true }); return; }
+  if (button.dataset.action === 'abrir-assessor') { event.preventDefault(); document.querySelector('#fab-assessor')?.click(); return; }
   if (button.dataset.action === 'retry') { mode.kind = 'carregando'; render(); boot(); return; }
   if (button.dataset.action === 'logout') { client.sair().catch(() => {}).finally(() => { location.hash = '#/painel'; location.reload(); }); return; }
   switch (button.dataset.action) {
@@ -228,6 +241,7 @@ document.addEventListener('submit',event=>{
 });
 window.addEventListener('hashchange',()=>{ state.filter='todas'; render(); $('#content').focus({preventScroll:true}); });
 function loginView() {
+  if (MODO === 'real') return `<section class="ent${mode.error || mode.user ? ' aberta' : ''}">${cenaEstrada('ent')}<div class="ent-marca"><img src="/pwa/simbolo-app.svg" alt="" width="92" height="92"><h1>Pastor <span>One</span></h1></div><p class="ent-frase">Mais tempo para pessoas. Mais inteligência para a missão.</p><button type="button" class="ent-abrir" data-action="abrir-entrada">Entrar</button><form id="login-form" class="ent-form" autocomplete="on"><h2>Entrar no Meu Assessor</h2><label for="lg-usuario">Usuário</label><input id="lg-usuario" name="usuario" autocomplete="username" maxlength="80" value="${esc(mode.user)}" required><label for="lg-senha">Senha</label><input id="lg-senha" name="senha" type="password" autocomplete="current-password" maxlength="200" required><label for="lg-codigo">Código de 6 dígitos</label><input id="lg-codigo" name="codigo" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required><button class="ent-entrar" type="submit">Entrar</button><p id="login-error" class="ent-erro" role="alert" ${mode.error ? '' : 'hidden'}>${esc(mode.error)}</p></form><p class="ent-rodape">Com a graça de Deus, mais longe.</p></section>`;
   return heading('ACESSO SEGURO','Entrar no Meu Assessor','Mesmo usuário, senha e código de 6 dígitos do aplicativo. Nada fica salvo neste navegador.') + `<section class="card"><form id="login-form" autocomplete="on"><label for="lg-usuario">Usuário</label><input id="lg-usuario" name="usuario" autocomplete="username" maxlength="80" value="${esc(mode.user)}" required><label for="lg-senha">Senha</label><input id="lg-senha" name="senha" type="password" autocomplete="current-password" maxlength="200" required><label for="lg-codigo">Código de 6 dígitos</label><input id="lg-codigo" name="codigo" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required><button class="button" type="submit">Entrar</button><p id="login-error" class="notice" role="alert" ${mode.error ? '' : 'hidden'}>${esc(mode.error)}</p></form></section>`;
 }
 function applyReal(vm) {

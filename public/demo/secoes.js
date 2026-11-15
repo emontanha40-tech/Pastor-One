@@ -350,6 +350,7 @@ export async function mostrarSecao(ctx) {
       if (location.hash !== chave) return;   // o pastor já foi para outra tela
       const rolagem = window.scrollY;
       alvo.innerHTML = html;
+      ctx.aoDesenhar?.(alvo);
       if (!carregando) window.scrollTo(0, rolagem);
     } catch (e) {
       if (location.hash !== chave) return;

@@ -25,8 +25,8 @@ test('Metadados iOS não desabilitam zoom e não registram cache offline',async(
     assert.match(html,/apple-touch-icon/);assert.match(html,/apple-touch-startup-image/);
     assert.doesNotMatch(html,/user-scalable=no|maximum-scale=1|serviceWorker|caches\.open/);
   }
-  assert.equal(packageFiles.filter(p=>p.startsWith('public/pwa/')).length,8);
-  assert.equal(packageFiles.length,32);   // +real-data.js (14/11) · +secoes, rotas (15/11) · +graficos.js, assistente.js (IA e visual, 15/11/2026)
+  assert.equal(packageFiles.filter(p=>p.startsWith('public/pwa/')).length,9);   // +simbolo-app.svg (arte oficial)
+  assert.equal(packageFiles.length,36);   /* +inicio.js, inicio.css (Início estilo app, 15/11/2026) */ //   // +real-data.js (14/11) · +secoes, rotas (15/11) · +graficos.js, assistente.js (IA e visual, 15/11/2026)
 });
 test('Metadados PWA não abrem exceção na autenticação do Worker',async()=>{
   for(const file of packageFiles.filter(p=>p.startsWith('public/pwa/'))){
